@@ -17,9 +17,11 @@ export const scenarios = [
   // ═══════════════ บทที่ 1 — ความรู้พื้นฐานการปฐมพยาบาล ═══════════════
   {
     id: 'duty-consent',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C032', name: 'รังสี ริมนที', nickname: 'ธาร', role: 'patient' }, { id: 'C104', name: 'ชัยยศ ชื่นใจ', nickname: 'เบนซ์', role: 'patient' }],
     chapter: 1, lessonId: 'duty',
     title: 'ขออนุญาตก่อนช่วย',
-    summary: 'เพื่อนร่วมงานหกล้ม รู้สึกตัวดี คุณจะเข้าช่วยอย่างไรให้ถูก',
+    summary: 'คุณรังสี (ธาร) · เพื่อนร่วมงานหกล้ม รู้สึกตัวดี คุณจะเข้าช่วยอย่างไรให้ถูก',
     minutes: 3, icon: 'Hand', color: CH[1],
     steps: [
       {
@@ -62,9 +64,11 @@ export const scenarios = [
   },
   {
     id: 'safety-scene-ppe',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C033', name: 'ทองมี ทองสุข', nickname: 'ฝอยทอง', role: 'patient' }],
     chapter: 1, lessonId: 'safety',
     title: 'ประเมินความปลอดภัย + PPE',
-    summary: 'เสียงล้มในห้องเก็บสารเคมีที่มีควัน คุณจะเข้าช่วยอย่างปลอดภัยอย่างไร',
+    summary: 'คุณทองมี (ฝอยทอง) · เสียงล้มในห้องเก็บสารเคมีที่มีควัน คุณจะเข้าช่วยอย่างปลอดภัยอย่างไร',
     minutes: 3, icon: 'ShieldCheck', color: CH[1],
     steps: [
       {
@@ -107,9 +111,11 @@ export const scenarios = [
   },
   {
     id: 'call-1669-alone',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C034', name: 'บุญนำ บุญมาก', nickname: 'มังคุด', role: 'patient' }],
     chapter: 1, lessonId: 'call-1669',
     title: 'อยู่คนเดียว พบคนหมดสติ',
-    summary: 'ลำดับการขอความช่วยเหลือและโทร 1669 ที่ถูกต้อง',
+    summary: 'คุณบุญนำ (มังคุด) · ลำดับการขอความช่วยเหลือและโทร 1669 ที่ถูกต้อง',
     minutes: 3, icon: 'PhoneCall', color: CH[1],
     steps: [
       {
@@ -152,9 +158,11 @@ export const scenarios = [
   },
   {
     id: 'mall-collapse',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C083', name: 'วีระ ศิลาวงศ์', nickname: 'นิล', role: 'patient' }],
     chapter: 1, lessonId: 'assess',
     title: 'ชายวัย 50 ล้มลงในห้าง',
-    summary: 'พบชายอายุ 50 ปี ล้มลงหน้าร้านอาหารกะทันหัน ไม่ขยับ',
+    summary: 'คุณวีระ (นิล) · พบชายอายุ 50 ปี ล้มลงหน้าร้านอาหารกะทันหัน ไม่ขยับ',
     minutes: 5,
     icon: 'AlertCircle',
     color: CH[1],
@@ -211,9 +219,11 @@ export const scenarios = [
   },
   {
     id: 'assess-recovery',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C035', name: 'สุดใจ สุขสวัสดิ์', nickname: 'ทานตะวัน', role: 'patient' }],
     chapter: 1, lessonId: 'assess',
     title: 'ปลุกไม่ตื่นแต่ยังหายใจ',
-    summary: 'ตรวจการรู้สึกตัว การหายใจ และจัดท่า Recovery',
+    summary: 'คุณสุดใจ (ทานตะวัน) · ตรวจการรู้สึกตัว การหายใจ และจัดท่า Recovery',
     minutes: 3, icon: 'Stethoscope', color: CH[1],
     steps: [
       {
@@ -301,9 +311,11 @@ export const scenarios = [
   },
   {
     id: 'beach-drowning',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C067', name: 'ทองดี ทองสุข', nickname: 'เม็ดขนุน', role: 'patient' }],
     chapter: 1, lessonId: 'assess', bonus: true,
     title: 'เด็กจมน้ำที่ชายหาด',
-    summary: 'พบเด็กอายุ 10 ขวบลอยคว่ำในน้ำ',
+    summary: 'น้องเม็ดขนุน (ทองดี) · พบเด็กอายุ 10 ขวบลอยคว่ำในน้ำ',
     minutes: 3,
     icon: 'Wind',
     color: CH[1],
@@ -350,9 +362,11 @@ export const scenarios = [
   // ═══════════════ บทที่ 2 — เจ็บป่วยฉุกเฉิน ═══════════════
   {
     id: 'asthma-attack',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C036', name: 'นิยม นาคสวัสดิ์', nickname: 'นก', role: 'patient' }],
     chapter: 2, lessonId: 'breathing',
     title: 'หอบหืดกำเริบ',
-    summary: 'เพื่อนหายใจมีเสียงวี้ด พูดไม่จบประโยค ช่วยพ่นยา',
+    summary: 'คุณนิยม (นก) · เพื่อนหายใจมีเสียงวี้ด พูดไม่จบประโยค ช่วยพ่นยา',
     minutes: 3, icon: 'Wind', color: CH[2],
     steps: [
       {
@@ -395,9 +409,11 @@ export const scenarios = [
   },
   {
     id: 'adult-choking',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C037', name: 'ประสาน ปัญญาดี', nickname: 'ปุ้ย', role: 'patient' }],
     chapter: 2, lessonId: 'choking',
     title: 'ผู้ใหญ่สำลักอาหาร',
-    summary: 'เพื่อนเอามือกุมคอ ไอไม่มีเสียง — กระทุ้งท้อง Heimlich',
+    summary: 'คุณประสาน (ปุ้ย) · เพื่อนเอามือกุมคอ ไอไม่มีเสียง — กระทุ้งท้อง Heimlich',
     minutes: 3, icon: 'Activity', color: CH[2],
     steps: [
       {
@@ -440,9 +456,11 @@ export const scenarios = [
   },
   {
     id: 'pregnant-choking',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C134', name: 'พิมพา ศรีทองคำ', nickname: 'น้ำหวาน', role: 'patient' }],
     chapter: 2, lessonId: 'choking',
     title: 'หญิงตั้งครรภ์สำลัก',
-    summary: 'ห้ามกดหน้าท้อง — ใช้กระดูกหน้าอกแทน',
+    summary: 'คุณพิมพา (น้ำหวาน) · ห้ามกดหน้าท้อง — ใช้กระดูกหน้าอกแทน',
     minutes: 2, icon: 'Activity', color: CH[2],
     steps: [
       {
@@ -485,9 +503,11 @@ export const scenarios = [
   },
   {
     id: 'child-choking',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C024', name: 'ชีวัน ชื่นใจ', nickname: 'บีม', role: 'patient' }],
     chapter: 2, lessonId: 'choking', bonus: true,
     title: 'เด็ก 4 ขวบสำลักลูกอม',
-    summary: 'ลูกของเพื่อนคุณ อายุ 4 ขวบ สำลักลูกอม',
+    summary: 'น้องบีม (ชีวัน) · ลูกของเพื่อนคุณ อายุ 4 ขวบ สำลักลูกอม',
     minutes: 3,
     icon: 'Baby',
     color: CH[2],
@@ -532,9 +552,11 @@ export const scenarios = [
   },
   {
     id: 'anaphylaxis-epipen',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C022', name: 'อนุช สายบัว', nickname: 'ออม', role: 'patient' }],
     chapter: 2, lessonId: 'anaphylaxis',
     title: 'แพ้อาหารทะเลรุนแรง',
-    summary: 'หน้าบวม หายใจไม่ออกใน 2-3 นาที ใช้ EpiPen',
+    summary: 'คุณอนุช (ออม) · หน้าบวม หายใจไม่ออกใน 2-3 นาที ใช้ EpiPen',
     minutes: 3, icon: 'Syringe', color: CH[2],
     steps: [
       {
@@ -577,9 +599,11 @@ export const scenarios = [
   },
   {
     id: 'workplace-heart-attack',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C085', name: 'ธงชัย พงษ์ไพบูลย์', nickname: 'โกโก้', role: 'patient' }],
     chapter: 2, lessonId: 'chest-pain',
     title: 'เพื่อนร่วมงานแน่นหน้าอก',
-    summary: 'พนักงานชาย 55 ปี กำลังประชุม จู่ๆ ก็ยกมือกุมหน้าอก เหงื่อแตก',
+    summary: 'คุณธงชัย (โกโก้) · พนักงานชาย 55 ปี กำลังประชุม จู่ๆ ก็ยกมือกุมหน้าอก เหงื่อแตก',
     minutes: 4,
     icon: 'HeartPulse',
     color: CH[2],
@@ -624,9 +648,11 @@ export const scenarios = [
   },
   {
     id: 'chest-pain-elderly',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C135', name: 'ธารา พงษ์ไพบูลย์', nickname: 'มอคค่า', role: 'patient' }],
     chapter: 2, lessonId: 'chest-pain',
     title: 'ผู้สูงอายุ อาการไม่จำเพาะ',
-    summary: 'คุณยายเบาหวาน แสบร้อนอก ปวดร้าวต้นคอ เหงื่อแตก',
+    summary: 'คุณธารา (มอคค่า) · คุณยายเบาหวาน แสบร้อนอก ปวดร้าวต้นคอ เหงื่อแตก',
     minutes: 3, icon: 'HeartPulse', color: CH[2],
     steps: [
       {
@@ -669,9 +695,11 @@ export const scenarios = [
   },
   {
     id: 'fainting-event',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C038', name: 'อาทร สายบัว', nickname: 'อิง', role: 'patient' }],
     chapter: 2, lessonId: 'fainting',
     title: 'ยืนนานจนจะเป็นลม',
-    summary: 'คนยืนนานกลางแดด หน้าซีด เวียนหัว',
+    summary: 'คุณอาทร (อิง) · คนยืนนานกลางแดด หน้าซีด เวียนหัว',
     minutes: 2, icon: 'Activity', color: CH[2],
     steps: [
       {
@@ -714,9 +742,11 @@ export const scenarios = [
   },
   {
     id: 'hypo-conscious',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C039', name: 'จันทร์ดี กลิ่นจันทร์', nickname: 'แสง', role: 'patient' }],
     chapter: 2, lessonId: 'hypoglycemia',
     title: 'เบาหวานน้ำตาลตก (ยังรู้สึกตัว)',
-    summary: 'เพื่อนเบาหวานสับสน เหงื่อแตก มือสั่น แต่ยังกลืนได้',
+    summary: 'คุณจันทร์ดี (แสง) · เพื่อนเบาหวานสับสน เหงื่อแตก มือสั่น แต่ยังกลืนได้',
     minutes: 2, icon: 'Candy', color: CH[2],
     steps: [
       {
@@ -759,9 +789,11 @@ export const scenarios = [
   },
   {
     id: 'hypo-unconscious',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C040', name: 'ชลธี ชื่นใจ', nickname: 'เบียร์', role: 'patient' }],
     chapter: 2, lessonId: 'hypoglycemia',
     title: 'น้ำตาลตก (กลืนไม่ได้)',
-    summary: 'ผู้ป่วยซึมลง กลืนไม่ได้ — ห้ามป้อนอาหาร',
+    summary: 'คุณชลธี (เบียร์) · ผู้ป่วยซึมลง กลืนไม่ได้ — ห้ามป้อนอาหาร',
     minutes: 2, icon: 'Candy', color: CH[2],
     steps: [
       {
@@ -804,9 +836,11 @@ export const scenarios = [
   },
   {
     id: 'stroke-fast',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C041', name: 'มนัส ทองมา', nickname: 'ต้า', role: 'patient' }],
     chapter: 2, lessonId: 'stroke',
     title: 'ปากเบี้ยว แขนอ่อนแรงข้างเดียว',
-    summary: 'อาการอัมพาตเฉียบพลัน — จดเวลา โทร 1669',
+    summary: 'คุณมนัส (ต้า) · อาการอัมพาตเฉียบพลัน — จดเวลา โทร 1669',
     minutes: 2, icon: 'Brain', color: CH[2],
     steps: [
       {
@@ -849,9 +883,11 @@ export const scenarios = [
   },
   {
     id: 'seizure-care',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C042', name: 'เกษม วงศ์ษา', nickname: 'กัน', role: 'patient' }, { id: 'C187', name: 'ปกรณ์ ปัญญาดี', nickname: 'ปลื้ม', role: 'bystander' }],
     chapter: 2, lessonId: 'seizure',
     title: 'ชักเกร็งกลางที่ทำงาน',
-    summary: 'ดูแลขณะชักและหลังชัก — ห้ามงัดปาก',
+    summary: 'คุณเกษม (กัน) · ดูแลขณะชักและหลังชัก — ห้ามงัดปาก',
     minutes: 2, icon: 'Zap', color: CH[2],
     steps: [
       {
@@ -894,9 +930,11 @@ export const scenarios = [
   },
   {
     id: 'shock-bleeding',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C043', name: 'พูนสุข ศรีทองคำ', nickname: 'หน่อย', role: 'patient' }],
     chapter: 2, lessonId: 'shock',
     title: 'ภาวะช็อกจากเสียเลือด',
-    summary: 'ซีด เหงื่อเย็น กระสับกระส่าย — นอนราบ ห่มผ้า',
+    summary: 'คุณพูนสุข (หน่อย) · ซีด เหงื่อเย็น กระสับกระส่าย — นอนราบ ห่มผ้า',
     minutes: 2, icon: 'Activity', color: CH[2],
     steps: [
       {
@@ -941,9 +979,11 @@ export const scenarios = [
   // ═══════════════ บทที่ 3 — บาดเจ็บฉุกเฉิน ═══════════════
   {
     id: 'bleeding-direct',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C044', name: 'ธำรง พงษ์ไพบูลย์', nickname: 'โดนัท', role: 'patient' }],
     chapter: 3, lessonId: 'bleeding',
     title: 'ห้ามเลือดด้วยการกด',
-    summary: 'มีดบาดแขน เลือดไหล — Direct pressure',
+    summary: 'คุณธำรง (โดนัท) · มีดบาดแขน เลือดไหล — Direct pressure',
     minutes: 2, icon: 'Droplet', color: CH[3],
     steps: [
       {
@@ -986,9 +1026,11 @@ export const scenarios = [
   },
   {
     id: 'bleeding-tourniquet',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C045', name: 'ศรีดี ตั้งศิริวัฒน์', nickname: 'ตี๋', role: 'patient' }],
     chapter: 3, lessonId: 'bleeding',
     title: 'เลือดพุ่งจากแขน — รัดห้ามเลือด',
-    summary: 'กดไม่หยุด เลือดออกมาก ใช้ Tourniquet',
+    summary: 'คุณศรีดี (ตี๋) · กดไม่หยุด เลือดออกมาก ใช้ Tourniquet',
     minutes: 3, icon: 'Droplets', color: CH[3],
     steps: [
       {
@@ -1031,9 +1073,11 @@ export const scenarios = [
   },
   {
     id: 'nosebleed',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C046', name: 'วนัส ศิลาวงศ์', nickname: 'มรกต', role: 'patient' }],
     chapter: 3, lessonId: 'wounds',
     title: 'เลือดกำเดาไหล',
-    summary: 'ท่านั่งและการบีบจมูกที่ถูกต้อง',
+    summary: 'คุณวนัส (มรกต) · ท่านั่งและการบีบจมูกที่ถูกต้อง',
     minutes: 2, icon: 'Droplet', color: CH[3],
     steps: [
       {
@@ -1076,9 +1120,11 @@ export const scenarios = [
   },
   {
     id: 'amputation',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C047', name: 'ระพี ริมนที', nickname: 'น้ำค้าง', role: 'patient' }],
     chapter: 3, lessonId: 'wounds',
     title: 'นิ้วขาดจากเครื่องจักร',
-    summary: 'ห้ามเลือด + เก็บชิ้นส่วนให้แพทย์ต่อ',
+    summary: 'คุณระพี (น้ำค้าง) · ห้ามเลือด + เก็บชิ้นส่วนให้แพทย์ต่อ',
     minutes: 3, icon: 'Scissors', color: CH[3],
     steps: [
       {
@@ -1121,9 +1167,11 @@ export const scenarios = [
   },
   {
     id: 'impaled-object',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C048', name: 'ทองสา ทองสุข', nickname: 'ทองหยิบ', role: 'patient' }],
     chapter: 3, lessonId: 'wounds',
     title: 'ถูกของมีคมทิ่มคา',
-    summary: 'เหล็กเส้นทิ่มคาขา — ห้ามดึงออก',
+    summary: 'คุณทองสา (ทองหยิบ) · เหล็กเส้นทิ่มคาขา — ห้ามดึงออก',
     minutes: 2, icon: 'AlertCircle', color: CH[3],
     steps: [
       {
@@ -1166,9 +1214,11 @@ export const scenarios = [
   },
   {
     id: 'internal-bleeding',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C049', name: 'บุญทัน บุญมาก', nickname: 'ลำไย', role: 'patient' }],
     chapter: 3, lessonId: 'internal-bleeding',
     title: 'ตกเลือดภายใน',
-    summary: 'ไม่เห็นเลือดออก แต่มีสัญญาณช็อก',
+    summary: 'คุณบุญทัน (ลำไย) · ไม่เห็นเลือดออก แต่มีสัญญาณช็อก',
     minutes: 2, icon: 'AlertCircle', color: CH[3],
     steps: [
       {
@@ -1211,9 +1261,11 @@ export const scenarios = [
   },
   {
     id: 'car-accident',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C050', name: 'สุรินทร์ สุขสวัสดิ์', nickname: 'กล้วยไม้', role: 'patient' }],
     chapter: 3, lessonId: 'spine',
     title: 'อุบัติเหตุรถจักรยานยนต์',
-    summary: 'พบผู้ขับขี่นอนข้างถนน ใส่หมวกกันน็อก',
+    summary: 'คุณสุรินทร์ (กล้วยไม้) · พบผู้ขับขี่นอนข้างถนน ใส่หมวกกันน็อก',
     minutes: 4,
     icon: 'Car',
     color: CH[3],
@@ -1258,9 +1310,11 @@ export const scenarios = [
   },
   {
     id: 'spine-fall',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C051', name: 'นที นาคสวัสดิ์', nickname: 'ปลา', role: 'patient' }],
     chapter: 3, lessonId: 'spine',
     title: 'ตกบันได เจ็บคอ ขยับไม่ได้',
-    summary: 'สงสัยบาดเจ็บไขสันหลัง — ห้ามขยับคอ',
+    summary: 'คุณนที (ปลา) · สงสัยบาดเจ็บไขสันหลัง — ห้ามขยับคอ',
     minutes: 2, icon: 'AlertCircle', color: CH[3],
     steps: [
       {
@@ -1303,9 +1357,11 @@ export const scenarios = [
   },
   {
     id: 'fracture-ankle',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C052', name: 'ประพันธ์ ปัญญาดี', nickname: 'ปั้น', role: 'patient' }],
     chapter: 3, lessonId: 'fracture',
     title: 'ข้อเท้าผิดรูป สงสัยกระดูกหัก',
-    summary: 'ประคบเย็นและเข้าเฝือกอย่างง่าย',
+    summary: 'คุณประพันธ์ (ปั้น) · ประคบเย็นและเข้าเฝือกอย่างง่าย',
     minutes: 2, icon: 'Bone', color: CH[3],
     steps: [
       {
@@ -1395,9 +1451,11 @@ export const scenarios = [
   },
   {
     id: 'fire-electric',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C053', name: 'อุทัย สายบัว', nickname: 'เอิง', role: 'patient' }, { id: 'C054', name: 'จรัล กลิ่นจันทร์', nickname: 'เมฆ', role: 'patient' }],
     chapter: 3, lessonId: 'burns',
     title: 'ไฟไหม้ตัว และไฟฟ้าช็อต',
-    summary: 'Stop-Drop-Roll, แผลใหญ่ห่มผ้าแห้ง, ปิดสะพานไฟ',
+    summary: 'คุณอุทัย (เอิง) · Stop-Drop-Roll, แผลใหญ่ห่มผ้าแห้ง, ปิดสะพานไฟ',
     minutes: 3, icon: 'Flame', color: CH[3],
     steps: [
       {
@@ -1442,9 +1500,11 @@ export const scenarios = [
   // ═══════════════ บทที่ 4 — อุบัติเหตุรอบตัวและสารเคมี ═══════════════
   {
     id: 'snake-bite',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C055', name: 'ชยุต ชื่นใจ', nickname: 'บิว', role: 'patient' }],
     chapter: 4, lessonId: 'bites',
     title: 'งูกัดในสวน',
-    summary: 'อยู่นิ่ง สงบ — ห้ามดูด/กรีด/รัด',
+    summary: 'คุณชยุต (บิว) · อยู่นิ่ง สงบ — ห้ามดูด/กรีด/รัด',
     minutes: 3, icon: 'Bug', color: CH[4],
     steps: [
       {
@@ -1532,9 +1592,11 @@ export const scenarios = [
   },
   {
     id: 'bee-sting',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C056', name: 'มั่นคง ทองมา', nickname: 'ติ๊ก', role: 'patient' }],
     chapter: 4, lessonId: 'bites',
     title: 'ผึ้งต่อย',
-    summary: 'ขูดเหล็กในออก ห้ามรีด เฝ้าระวังแพ้ 30 นาที',
+    summary: 'คุณมั่นคง (ติ๊ก) · ขูดเหล็กในออก ห้ามรีด เฝ้าระวังแพ้ 30 นาที',
     minutes: 2, icon: 'Bug', color: CH[4],
     steps: [
       {
@@ -1577,9 +1639,11 @@ export const scenarios = [
   },
   {
     id: 'heat-stroke',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C057', name: 'กำธร วงศ์ษา', nickname: 'กวาง', role: 'patient' }],
     chapter: 4, lessonId: 'heat',
     title: 'ลมแดด (Heat Stroke)',
-    summary: 'คนงานล้มกลางแดด สับสน — ลดอุณหภูมิด่วน',
+    summary: 'คุณกำธร (กวาง) · คนงานล้มกลางแดด สับสน — ลดอุณหภูมิด่วน',
     minutes: 3, icon: 'Sun', color: CH[4],
     steps: [
       {
@@ -1667,9 +1731,11 @@ export const scenarios = [
   },
   {
     id: 'hypothermia',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C058', name: 'เพิ่มพูน ศรีทองคำ', nickname: 'นิว', role: 'patient' }],
     chapter: 4, lessonId: 'cold',
     title: 'ตัวเย็น (Hypothermia)',
-    summary: 'ทำงานห้องเย็น ตัวสั่น แล้วหยุดสั่น = อันตราย',
+    summary: 'คุณเพิ่มพูน (นิว) · ทำงานห้องเย็น ตัวสั่น แล้วหยุดสั่น = อันตราย',
     minutes: 2, icon: 'Snowflake', color: CH[4],
     steps: [
       {
@@ -1712,9 +1778,11 @@ export const scenarios = [
   },
   {
     id: 'chemical-splash',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C105', name: 'มานะ ทองมา', nickname: 'ตุ้ย', role: 'patient' }],
     chapter: 4, lessonId: 'chemical',
     title: 'สารเคมีกระเด็นเข้าตา',
-    summary: 'พนักงานล้างถังเคมีในโรงงาน กระเด็นเข้าตา',
+    summary: 'คุณมานะ (ตุ้ย) · พนักงานล้างถังเคมีในโรงงาน กระเด็นเข้าตา',
     minutes: 4,
     icon: 'Skull',
     color: CH[4],
@@ -1759,9 +1827,11 @@ export const scenarios = [
   },
   {
     id: 'chemical-swallow',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C059', name: 'ธาดา พงษ์ไพบูลย์', nickname: 'พุดดิ้ง', role: 'patient' }],
     chapter: 4, lessonId: 'chemical',
     title: 'กลืนสารเคมี',
-    summary: 'ห้ามทำให้อาเจียน — CPR ต้องใช้หน้ากาก',
+    summary: 'คุณธาดา (พุดดิ้ง) · ห้ามทำให้อาเจียน — CPR ต้องใช้หน้ากาก',
     minutes: 2, icon: 'Skull', color: CH[4],
     steps: [
       {
@@ -1804,9 +1874,11 @@ export const scenarios = [
   },
   {
     id: 'chemical-skin',
+    // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+    patients: [{ id: 'C060', name: 'ศรีวัน ตั้งศิริวัฒน์', nickname: 'หมวย', role: 'patient' }],
     chapter: 4, lessonId: 'chemical',
     title: 'สารเคมีโดนผิวหนัง',
-    summary: 'ใส่ชุดป้องกัน ปัดผง ล้างตัว และให้ข้อมูล MSDS',
+    summary: 'คุณศรีวัน (หมวย) · ใส่ชุดป้องกัน ปัดผง ล้างตัว และให้ข้อมูล MSDS',
     minutes: 2, icon: 'Skull', color: CH[4],
     steps: [
       {

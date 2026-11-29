@@ -3,8 +3,10 @@
 // เคสอาการซ่อน (hiddenCause) — คนรอบข้างคิดว่าแค่ "เป็นลม" ผู้เล่นต้องมองออกว่านี่คือฮีทสโตรก
 export const faHeatStroke = {
   id: 'fa-heatstroke-01',
+  // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+  patients: [{ id: 'C030', name: 'วิสา ศิลาวงศ์', nickname: 'เพชร', role: 'patient' }, { id: 'C186', name: 'นิรุตต์ นาคสวัสดิ์', nickname: 'หมึก', role: 'bystander' }],
   title: 'ล้มกลางงานวิ่งเที่ยงวัน',
-  subtitle: 'นักวิ่งวัย 35 เดินเซออกนอกเส้นทางแล้วทรุดลง เพื่อนนักวิ่งบอก "เป็นลมน่ะ พัดๆ เดี๋ยวก็ฟื้น"',
+  subtitle: 'คุณวิสา (เพชร) · นักวิ่งวัย 35 เดินเซออกนอกเส้นทางแล้วทรุดลง เพื่อนนักวิ่งบอก "เป็นลมน่ะ พัดๆ เดี๋ยวก็ฟื้น"',
   level: 'intermediate',
   track: 'outdoor',
   bg: 'running_event',

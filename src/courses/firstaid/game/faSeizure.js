@@ -2,15 +2,17 @@
 // อิงบทเรียนชัก + ผัง seizure: ป้องกันการบาดเจ็บ → รอชักหยุดเอง → ท่านอนตะแคง → เกณฑ์โทร 1669
 export const faSeizure = {
   id: 'fa-seizure-01',
+  // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+  patients: [{ id: 'C114', name: 'รุจี ริมนที', nickname: 'ฟอง', role: 'patient' }],
   title: 'ชักเกร็งในออฟฟิศ',
-  subtitle: 'เพื่อนร่วมงานวัย 28 ล้มลงข้างโต๊ะ ตัวเกร็งกระตุกทั้งตัว น้ำลายฟูมปาก ทั้งออฟฟิศแตกตื่น',
+  subtitle: 'คุณรุจี (ฟอง) · เพื่อนร่วมงานวัย 28 ล้มลงข้างโต๊ะ ตัวเกร็งกระตุกทั้งตัว น้ำลายฟูมปาก ทั้งออฟฟิศแตกตื่น',
   level: 'basic',
   track: 'neuro',
   bg: 'office_room',
   hiddenCause: null,
   outcome: { stamp: 'ปลอดภัย!', win: 'เขาฟื้นโดยไม่บาดเจ็บสักแผล — เพราะคุณรู้ว่าอะไร "ไม่ต้องทำ"' },
   story: [
-    { say: { who: 'friend_pim', pose: 'panic', text: 'น้องแนนล้มชักอยู่ข้างโต๊ะ! <span class="cbs-em">ตัวกระตุกแรงมาก</span> น้ำลายฟูมปากเลย!' }, t: 4 },
+    { say: { who: 'friend_pim', pose: 'panic', text: 'น้องฟองล้มชักอยู่ข้างโต๊ะ! <span class="cbs-em">ตัวกระตุกแรงมาก</span> น้ำลายฟูมปากเลย!' }, t: 4 },
     { inter: 'ชักเกร็ง!', drama: 'red', t: 0 },
     { say: { who: 'kru_fah', pose: 'stern', text: 'เคสชัก คนช่วยที่เก่ง คือคนที่รู้ว่า<span class="cbs-em">อะไรห้ามทำ</span> — สิ่งแรกคือกันไม่ให้เธอบาดเจ็บ' }, t: 3 },
     {

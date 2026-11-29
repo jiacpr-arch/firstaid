@@ -2,6 +2,8 @@
 // อิงผัง snake-bite: ความเชื่อพื้นบ้านคือศัตรูตัวจริงของเคสนี้
 export const faSnakeBite = {
   id: 'fa-snakebite-01',
+  // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+  patients: [{ id: 'C186', name: 'นิรุตต์ นาคสวัสดิ์', nickname: 'หมึก', role: 'bystander' }],
   title: 'งูกัดท้ายสวน',
   subtitle: 'ลุงข้างบ้านตัดหญ้าท้ายสวนแล้วร้องลั่น — โดนงูฉกที่น่อง เห็นตัวลายๆ เลื้อยหนีเข้าพงหญ้า',
   level: 'basic',

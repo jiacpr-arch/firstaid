@@ -2,8 +2,10 @@
 // อิงบทเรียน CPR + ผังช่วยชีวิต cpr/aed (hands-only CPR สำหรับคนทั่วไป)
 export const faCprAed = {
   id: 'fa-cpr-aed-01',
+  // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+  patients: [{ id: 'C085', name: 'ธงชัย พงษ์ไพบูลย์', nickname: 'โกโก้', role: 'patient' }, { id: 'C186', name: 'นิรุตต์ นาคสวัสดิ์', nickname: 'หมึก', role: 'bystander' }],
   title: 'หมดสติกลางตลาด',
-  subtitle: 'ชายวัย 55 เดินอยู่ดีๆ ก็ทรุดลงกองกับพื้น ไม่ขยับ คนมุงเต็มไปหมดแต่ไม่มีใครกล้าเข้าไป',
+  subtitle: 'คุณธงชัย (โกโก้) · ชายวัย 55 เดินอยู่ดีๆ ก็ทรุดลงกองกับพื้น ไม่ขยับ คนมุงเต็มไปหมดแต่ไม่มีใครกล้าเข้าไป',
   level: 'basic',
   track: 'cpr',
   bg: 'fresh_market',

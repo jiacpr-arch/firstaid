@@ -3,15 +3,17 @@
 // จมน้ำขาดออกซิเจนเป็นหลัก → ช่วยหายใจสำคัญ, แปะ AED ต้องเช็ดอกให้แห้งก่อน
 export const faDrowning = {
   id: 'fa-drowning-01',
+  // ตัวละครจักรวาลไตรภพ (repo jiacpr-arch/traiphop-universe) — ข้อมูลอ้างอิง ไม่กระทบการเล่น
+  patients: [{ id: 'C067', name: 'ทองดี ทองสุข', nickname: 'เม็ดขนุน', role: 'patient' }, { id: 'C186', name: 'นิรุตต์ นาคสวัสดิ์', nickname: 'หมึก', role: 'bystander' }],
   title: 'เด็กจมน้ำคลองหลังวัด',
-  subtitle: 'เด็กชายวัย 9 ขวบเล่นน้ำกับเพื่อนแล้วจมหาย เพื่อนวิ่งมาตะโกนเรียก — ตัวคุณว่ายน้ำไม่แข็ง',
+  subtitle: 'น้องเม็ดขนุน (ทองดี) · เด็กชายวัย 9 ขวบเล่นน้ำกับเพื่อนแล้วจมหาย เพื่อนวิ่งมาตะโกนเรียก — ตัวคุณว่ายน้ำไม่แข็ง',
   level: 'megacode',
   track: 'cpr',
   bg: 'canal_side',
   hiddenCause: null,
   outcome: { stamp: 'ฟื้นแล้ว!', win: 'น้องกลับมาหายใจ — คุณช่วยเขาโดยไม่กลายเป็นผู้ประสบภัยคนที่สอง' },
   story: [
-    { say: { who: 'friend_pim', pose: 'panic', text: 'น้องโดม<span class="cbs-em">จมลงไปตรงนั้น!</span> โผล่มาแป๊บเดียวแล้วหายไปเลย!' }, t: 4 },
+    { say: { who: 'friend_pim', pose: 'panic', text: 'น้องเม็ดขนุน<span class="cbs-em">จมลงไปตรงนั้น!</span> โผล่มาแป๊บเดียวแล้วหายไปเลย!' }, t: 4 },
     { inter: 'เด็กจมน้ำ!', drama: 'red', t: 0 },
     { say: { who: 'kru_fah', pose: 'stern', text: 'หยุดก่อน! ทุกปีคนกระโดดลงไปช่วยแล้ว<span class="cbs-em">จมทั้งคู่</span> — คุณว่ายไม่แข็ง จะช่วยยังไง?' }, t: 3 },
     {
