@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, KeyRound, QrCode, Users, ShieldCheck, Copy, Check, HeartPulse, Ticket } from 'lucide-react'
+import { ArrowLeft, KeyRound, QrCode, Users, ShieldCheck, Copy, Check, HeartPulse, Ticket, Clock } from 'lucide-react'
 import { CHAPTER_PRICES, COURSE_BUNDLE_PRICE, CPR_CHAPTER } from '../config/pricing'
 import { READINESS } from '../../api/_lib/readiness.js'
 import { DEFAULT_STATIONS } from '../data/checkinStations'
@@ -52,6 +52,29 @@ function Faq({ q, children }) {
     </details>
   )
 }
+
+// คลาสไฮบริด 2 ชม. (นักเรียน 7 คน / ผู้สอน 1 คน — อัตราเดียวกับคอร์ส joincourse 2 ชม. ในระบบจองกลาง)
+// ผู้สอนคนเดียวจึงฝึกทั้งห้องทีละทักษะ (สาธิต → จับคู่ฝึก) แทนการวนฐาน แล้วคุมสอบรายคนท้ายคาบ
+const HYBRID_2H_SCHEDULE = [
+  ['0:00–0:10', 10, 'เช็คชื่อ (สแกน QR) · ชี้แจงกติกาสอบ', 'ทั้งห้อง'],
+  ['0:10–0:50', 40, 'CPR ผู้ใหญ่ + AED — สาธิต 5 นาที แล้วฝึกสลับกดคนละ 2 นาที', '3 คู่ + 1 กลุ่ม 3 คน ต่อหุ่น 1 ตัว'],
+  ['0:50–1:05', 15, 'สำลัก (Heimlich)', 'จับคู่ ฝึกท่ากับเพื่อน'],
+  ['1:05–1:15', 10, 'จัดท่าตะแคง', 'จับคู่'],
+  ['1:15–1:30', 15, 'ห้ามเลือดและพันแผล', 'จับคู่'],
+  ['1:30–1:55', 25, 'สอบปฏิบัติ CPR + AED รายคน ~3 นาที (7 คน ≈ 21 นาที)', 'คนที่รอซ้อมกดกับหุ่นอีกตัว'],
+  ['1:55–2:00', 5, 'สรุปผล แจ้งคนที่ต้องสอบซ่อม', 'ทั้งห้อง'],
+]
+
+const HYBRID_2H_EQUIPMENT = [
+  ['หุ่น CPR ผู้ใหญ่', '4 ตัว (ฝึก 3–4 ตัว + แยก 1 ตัวไว้ฐานสอบ)'],
+  ['เครื่อง AED ฝึก (trainer)', '2 เครื่อง + แผ่นอิเล็กโทรดสำรอง'],
+  ['หน้ากากเป่าปาก / face shield', '1 ชิ้นต่อคน'],
+  ['ถุงมือ', '1 คู่ต่อคน + สำรอง'],
+  ['ผ้าก๊อซ + ผ้าพันแผล', '1 ชุดต่อคู่ (4 ชุด)'],
+  ['แผ่นเช็ดทำความสะอาดหุ่น', 'พอเช็ดระหว่างคนตอนสอบ'],
+  ['เสื่อ/แผ่นรองเข่า', '1 ผืนต่อหุ่น'],
+  ['มือถือครูที่ล็อกอินแล้ว + เน็ต', 'สแกน QR และให้คะแนน'],
+]
 
 // ข้อความสำเร็จรูปให้ครูคัดลอกไปวางในกลุ่ม LINE นักเรียน (ใส่รหัสคลาสเองตรง ______)
 const STUDENT_LINE_MESSAGE = [
@@ -172,7 +195,7 @@ export default function AdminTeachGuide() {
         <Link to="/admin/teach" className="btn btn-primary btn-block" style={{ marginTop: 12 }}>เริ่มเลย → ไปหน้าคลาสของฉัน</Link>
       </div>
       <div className="text-caption" style={{ marginTop: 8 }}>
-        ข้ามไป: <a href="#cpr-class">คลาสรวม CPR + ปฐมพยาบาล</a> · <a href="#cpr-chapter">ขายหมวด {CPR_CHAPTER} CPR & AED ให้คนทั่วไป</a> ·
+        ข้ามไป: <a href="#hybrid-2h">คลาสไฮบริด 2 ชม. (7 คน)</a> · <a href="#cpr-class">คลาสรวม CPR + ปฐมพยาบาล</a> · <a href="#cpr-chapter">ขายหมวด {CPR_CHAPTER} CPR & AED ให้คนทั่วไป</a> ·
         คู่มือนักเรียน CPR <Link to="/cpr/guide">firstaid.morroo.com/cpr/guide</Link>
       </div>
 
@@ -322,6 +345,79 @@ export default function AdminTeachGuide() {
           <div className="text-caption">ปิดแล้วรหัสผู้ช่วยใช้ไม่ได้อีก แต่ข้อมูลและใบเซอร์ของนักเรียนยังอยู่ครบ</div>
         </li>
       </ol>
+
+      <h2 id="hybrid-2h" style={{ ...h2, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <Clock size={20} color="#0F766E" /> คลาสไฮบริด 2 ชั่วโมง (นักเรียน 7 คน / ผู้สอน 1 คน)
+      </h2>
+      <p className="text-body">
+        นักเรียน <b>เรียนทฤษฎีออนไลน์และสอบ Post-test ให้ผ่านก่อน</b> วันอบรมมาแค่ <b>ฝึกปฏิบัติแล้วสอบ</b> จบใน 2 ชั่วโมง
+        — ครูคนเดียวคุมได้ 7 คน (อัตราเดียวกับคอร์ส 2 ชม. ในระบบจอง) จึง <b>ฝึกทั้งห้องทีละทักษะ</b> ไม่ต้องวนฐาน
+      </p>
+
+      <h3 style={{ fontSize: 16, fontWeight: 700, margin: '16px 0 6px' }}>ตารางสอน</h3>
+      <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+          <thead>
+            <tr style={{ borderBottom: '1px solid var(--color-border)', textAlign: 'left' }}>
+              <th style={{ padding: '10px 12px' }}>เวลา</th>
+              <th style={{ padding: '10px 8px' }}>กิจกรรม</th>
+              <th style={{ padding: '10px 12px' }}>จัดผู้เรียน</th>
+            </tr>
+          </thead>
+          <tbody>
+            {HYBRID_2H_SCHEDULE.map(([time, min, what, who], i, arr) => (
+              <tr key={time} style={{ borderBottom: i === arr.length - 1 ? 0 : '1px solid var(--color-border)' }}>
+                <td style={{ padding: '10px 12px', fontWeight: 700, whiteSpace: 'nowrap', verticalAlign: 'top' }}>
+                  {time}<div className="text-caption" style={{ fontWeight: 400 }}>{min} นาที</div>
+                </td>
+                <td style={{ padding: '10px 8px', verticalAlign: 'top' }}>{what}</td>
+                <td style={{ padding: '10px 12px', verticalAlign: 'top' }} className="text-caption">{who}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style={{ fontSize: 16, fontWeight: 700, margin: '20px 0 6px' }}>เตรียมก่อนวันอบรม</h3>
+      <ol style={{ ...list, listStyle: 'decimal' }}>
+        <li>สร้างคลาส แล้วตั้ง <b>จำนวนผู้เรียนสูงสุด = 7</b> ที่แท็บ คลาส/QR — เต็มแล้วระบบปิดรับเอง</li>
+        <li>ส่งรหัสคลาสให้นักเรียน <b>อย่างน้อย 1 สัปดาห์ก่อน</b> — วันอบรมไม่มีเวลาสอนทฤษฎี</li>
+        <li>1 วันก่อนอบรม เปิดแท็บ <b>ภาพรวม</b> ดูว่าทุกคน “พร้อม” แล้ว และส่งเตือนคนที่ยังไม่พร้อม</li>
+        <li>บอกนักเรียนให้ <b>เปิด QR ของฉันไว้ก่อนเข้าห้อง</b> (firstaid.morroo.com/my-qr) เช็คชื่อจะจบใน 10 นาที</li>
+      </ol>
+      <div className="callout" style={{ marginTop: 10 }}>
+        คนที่ยังไม่ผ่าน Post-test มาฝึกได้ ระบบเก็บผลปฏิบัติไว้ให้ แต่ <b>ใบเซอร์ปฏิบัติจะยังไม่ออก</b>
+        จนกว่าจะสอบ Post-test ผ่านออนไลน์ (ผ่านเมื่อไหร่ใบออกเอง)
+      </div>
+
+      <h3 style={{ fontSize: 16, fontWeight: 700, margin: '20px 0 6px' }}>ตั้งฐานในแท็บ ปฏิบัติ</h3>
+      <ol style={{ ...list, listStyle: 'decimal' }}>
+        <li>กด <b>เพิ่มฐานมาตรฐานปฐมพยาบาล</b> แล้ว <b>ลบฐาน 4 แผลไหม้ และฐาน 6 กระดูกหัก</b> ออก (ไม่ได้สอนในคลาสนี้)</li>
+        <li>เหลือ <b>4 ฐานฝึก</b> (CPR + AED, สำลัก, ห้ามเลือด, จัดท่าตะแคง) + <b>ฐานสอบปฏิบัติ 1 ฐาน</b> — ฐานฝึกต้องเป็นชนิด “ฝึก” ไม่ใช่ “สอบ”</li>
+        <li>ไม่ต้องแบ่งกลุ่ม A–D — ห้องเดียว 7 คน</li>
+        <li>จบช่วงฝึก (1:30) สแกนนักเรียนทีละคน <b>ติ๊กเฉพาะ 4 ฐานฝึก</b> (เอาติ๊กฐานสอบออก) แล้วกด <b>บันทึกผ่าน</b>
+          <div className="text-caption">อย่าใช้ปุ่ม “ผ่านทุกฐาน” ในคลาสนี้ — ปุ่มนั้นให้ผ่านฐานสอบเต็มทุกข้อด้วย ทำให้ข้ามการคุมสอบ</div>
+        </li>
+        <li>ช่วงสอบ เลือกฐาน <b>สอบปฏิบัติ</b> แล้วสแกนทีละคน ให้คะแนนด้วยเช็คลิสต์ {FIRST_AID_CHECKLISTS.cprAed.title} — ข้อ ★ ต้องครบ</li>
+      </ol>
+
+      <h3 style={{ fontSize: 16, fontWeight: 700, margin: '20px 0 6px' }}>อุปกรณ์ (7 คน)</h3>
+      <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+          <tbody>
+            {HYBRID_2H_EQUIPMENT.map(([item, qty], i, arr) => (
+              <tr key={item} style={{ borderBottom: i === arr.length - 1 ? 0 : '1px solid var(--color-border)' }}>
+                <td style={{ padding: '10px 12px', fontWeight: 700, verticalAlign: 'top' }}>{item}</td>
+                <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>{qty}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-caption" style={{ marginTop: 6 }}>
+        จำนวนเป็นค่าแนะนำ ปรับตามของที่มีจริง — ถ้ามีหุ่นแค่ 2 ตัว ให้ขยายช่วงฝึก CPR หรือรับไม่เกิน 6 คน
+        · ทดสอบสัญญาณเน็ตที่ห้องก่อนวันจริง เพราะการสแกนและให้คะแนนต้องออนไลน์
+      </p>
 
       <h2 id="cpr-class" style={{ ...h2, display: 'flex', alignItems: 'center', gap: 8 }}>
         <HeartPulse size={20} color="#B91C1C" /> คลาสรวม CPR + ปฐมพยาบาล
