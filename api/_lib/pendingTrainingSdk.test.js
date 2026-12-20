@@ -4,11 +4,13 @@ import { createContext, runInContext } from 'node:vm'
 import { CONSENT_KEY, TRAINING_PIXEL_ID, loadTrainingPixel, revokeTrainingPixel, trackLandingContact } from '../../src/lib/trainingAds.js'
 import { GOOGLE_CONSENT_KEY, TRAINING_GA4_ID, loadTrainingGoogle, revokeTrainingGoogle, saveGoogleConsent, trackGoogleLandingContact } from '../../src/lib/trainingGoogleAds.js'
 import { GOOGLE_SDK_STUB, META_SDK_STUB } from '../../scripts/ad-boundary-fixtures.mjs'
+// Read the clock once: two Date.now() calls can straddle a millisecond and break the exact TTL check.
+const freshGoogleGrant = () => { const now = Date.now(); return JSON.stringify({ version: 2, mode: 'ads', issuedAt: now, expiresAt: now + 86400000 }) }
 
 // Only local synthetic SDK code is executed. Prepared script elements are never
 // fetched, and navigation is deliberately held so the retiring document lives.
 function fixture() {
-  const values = new Map([[CONSENT_KEY, 'granted'], [GOOGLE_CONSENT_KEY, JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000})]])
+  const values = new Map([[CONSENT_KEY, 'granted'], [GOOGLE_CONSENT_KEY, freshGoogleGrant()]])
   const session = new Map(), scripts = [], records = [], navigation = []
   const storage = map => ({ getItem: key => map.get(key) || null, setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key) })
   const win = {
