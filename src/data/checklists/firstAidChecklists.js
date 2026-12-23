@@ -6,11 +6,20 @@
 // (ป้ายร่างในหน้าให้คะแนนจะแสดงเมื่อเป็น false)
 // ★ (critical: true) = ข้อวิกฤต ต้องทำได้ครบทุกข้อจึงจะถือว่าผ่าน
 
+import { MANUAL_REVIEWED, STATION_SHEETS } from '../courseManual.js'
+
 export const CHECKLISTS_REVIEWED = true
 
 function items(list) {
   return list.map(([no, text, critical]) => ({ no, text, critical: !!critical }))
 }
+
+// ใบสอนฐานใหม่ของชุดหลักสูตร (S2, S5–S21) — id = รหัสฐาน
+const stationChecklists = MANUAL_REVIEWED
+  ? Object.fromEntries(Object.entries(STATION_SHEETS).map(([id, s]) => [
+    id, { id, title: s.title, scenario: s.scenario, items: items(s.items) },
+  ]))
+  : {}
 
 export const FIRST_AID_CHECKLISTS = {
   cprAed: {
@@ -102,6 +111,7 @@ export const FIRST_AID_CHECKLISTS = {
       [7, 'ถ้าสงสัยบาดเจ็บศีรษะ/คอ/หลัง ไม่เคลื่อนย้ายและโทร 1669', true],
     ]),
   },
+  ...stationChecklists,
 }
 
 // กติกาผ่านที่แนะนำ (ครูตัดสินเองได้เสมอ): ข้อวิกฤตครบ และทำได้ ≥ 80%

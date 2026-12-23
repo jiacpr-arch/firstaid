@@ -20,11 +20,11 @@ function Row({ label, children }) {
   )
 }
 
-// ฐานที่มีใบประเมินตรวจแล้วใช้ใบเดิมของระบบ; ฐานใหม่ใช้ใบสอนฉบับร่าง
+// ฐานใหม่ใช้ใบสอนใน courseManual.js; ฐานเดิมใช้ใบประเมินของระบบ
 function sheetFor(code) {
-  const draft = STATION_SHEETS[code]
-  if (draft) {
-    return { ...draft, reviewed: MANUAL_REVIEWED, items: draft.items.map(([no, text, critical]) => ({ no, text, critical: !!critical })) }
+  const sheet = STATION_SHEETS[code]
+  if (sheet) {
+    return { ...sheet, reviewed: MANUAL_REVIEWED, items: sheet.items.map(([no, text, critical]) => ({ no, text, critical: !!critical })) }
   }
   const checklist = FIRST_AID_CHECKLISTS[suggestedChecklistId(STATION_NAMES[code])]
   return checklist ? { scenario: checklist.scenario, items: checklist.items, reviewed: CHECKLISTS_REVIEWED } : null
@@ -95,9 +95,9 @@ export default function AdminCourses() {
         {COMMON_NOTES.map(([label, text]) => <Row key={label} label={label}>{text}</Row>)}
       </div>
 
-      {!MANUAL_REVIEWED && (
+      {OPEN_DECISIONS.length > 0 && (
         <>
-          <h2 style={h2}>จุดที่อาจารย์ต้องตัดสินก่อนใช้สอน</h2>
+          <h2 style={h2}>เรื่องที่ยังต้องตัดสิน</h2>
           <div className="card">
             {OPEN_DECISIONS.map(([label, text]) => <Row key={label} label={label}>{text}</Row>)}
           </div>

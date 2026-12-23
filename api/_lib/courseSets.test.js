@@ -28,13 +28,14 @@ test('เลขฐานเรียงต่อกันตามที่เ�
   assert.deepEqual(buildCourseStations(building, [], { withExam: true }), [])
 })
 
-test('ใบประเมินแนะนำยังถูกแม้เลขฐานเปลี่ยน; ฐานที่ยังไม่มีใบคืน null', () => {
+test('ใบประเมินแนะนำยังถูกแม้เลขฐานเปลี่ยน; ทุกฐานในชุดมีใบ ฐานที่ครูตั้งเองคืน null', () => {
   assert.equal(suggestedChecklistId('ฐาน 3: ห้ามเลือดและพันแผล'), 'bleeding')
   const expected = { K2: 'cprAed', K3: 'choking', K4: 'recovery', S1: 'bleeding', S3: 'burns', S4: 'fracture' }
   for (const [code, name] of Object.entries(STATION_NAMES)) {
-    assert.equal(suggestedChecklistId(`ฐาน 9: ${name}`), expected[code] || null, code)
+    assert.equal(suggestedChecklistId(`ฐาน 9: ${name}`), expected[code] || code, code)
   }
   assert.equal(suggestedChecklistId('สอบปฏิบัติ'), 'cprAed')
+  assert.equal(suggestedChecklistId('ฐาน 9: ฐานที่ครูตั้งเอง'), null)
 })
 
 function fakeAdmin({ checkins = 0, old = [], insertError = null }) {
