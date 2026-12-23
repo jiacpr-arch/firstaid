@@ -18,8 +18,11 @@ export const STATION_KIND_META = {
   exam: { label: 'สอบ' },
 }
 
+// ตัดเลขนำหน้า "ฐาน 3: " — ชุดหลักสูตร (courseSets.js) ใช้ชื่อฐานเดียวกันแต่เลขฐานต่างกัน
+const baseName = (name) => String(name || '').replace(/^ฐาน\s*\d+\s*:\s*/, '').trim()
+
 // หาใบประเมินแนะนำจากชื่อฐาน (ฐานที่ครูตั้งชื่อเองคืน null)
 export function suggestedChecklistId(stationName) {
-  const match = DEFAULT_STATIONS.find((s) => s.name === stationName)
+  const match = DEFAULT_STATIONS.find((s) => baseName(s.name) === baseName(stationName))
   return match && FIRST_AID_CHECKLISTS[match.checklistId] ? match.checklistId : null
 }
