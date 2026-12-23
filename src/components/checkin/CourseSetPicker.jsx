@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ListPlus } from 'lucide-react'
 import CourseSetSelect from './CourseSetSelect'
 import {
@@ -69,6 +70,7 @@ export default function CourseSetPicker({ existingCount, busy, onApply }) {
 
       {course && (
         <>
+          <Link to={`/admin/courses?set=${course.id}`} className="text-caption" style={{ display: 'inline-block', marginTop: 8, textDecoration: 'underline' }}>ดูแผนการสอนและใบสอนของหลักสูตรนี้ (ร่าง)</Link>
           {course.note && <div className="callout">{course.note}</div>}
           {group('ฐานแกน (ทุกหลักสูตร)', CORE_STATIONS)}
           {group('ฐานหลักของหลักสูตรนี้', course.main)}
