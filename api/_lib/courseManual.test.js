@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { COURSE_SETS, STATION_NAMES } from '../../src/data/courseSets.js'
 import { LESSON_PLANS, MANUAL_REVIEWED, STATION_SHEETS } from '../../src/data/courseManual.js'
 import { CHECKLIST_LIST, FIRST_AID_CHECKLISTS } from '../../src/data/checklists/firstAidChecklists.js'
+import { algorithms } from '../../src/courses/firstaid/algorithms.js'
 import { validateExamResult } from './stationLogic.js'
 import { suggestedChecklistId } from '../../src/data/checkinStations.js'
 
@@ -35,4 +36,19 @@ test('ใบสอนที่อนุมัติแล้วใช้เป�
     const miss = { ...all, [critical[0].no]: false }
     assert.equal(validateExamResult({ checklist: c, checklistId: code, checklistItems: miss, passed: true }).ok, false, code)
   }
+})
+
+test('ผังช่วยชีวิต: ทุกทางไปถึงขั้นที่มีอยู่จริง และจมน้ำช่วยหายใจก่อนกดหน้าอก', () => {
+  for (const a of algorithms) {
+    const ids = new Set(a.steps.map((s) => s.id))
+    for (const s of a.steps) {
+      for (const k of ['nextId', 'yesNextId', 'noNextId']) if (s[k]) assert.ok(ids.has(s[k]), `${a.id} ${s.id} ${k}`)
+      if (s.targetId) assert.ok(algorithms.some((x) => x.id === s.targetId), `${a.id} ${s.id}`)
+    }
+  }
+  const d = Object.fromEntries(algorithms.find((a) => a.id === 'drowning').steps.map((s) => [s.id, s]))
+  assert.equal(d.s3.noNextId, 'call')
+  assert.equal(d.call.nextId, 'breaths')
+  assert.match(d.breaths.text, /ช่วยหายใจ 2 ครั้งก่อน/)
+  assert.equal(d.breaths.nextId, 'cpr')
 })
