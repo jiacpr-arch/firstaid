@@ -1,8 +1,9 @@
 import { getSupabaseAdmin } from '../_lib/supabaseAdmin.js'
 import { applyCors } from '../_lib/cors.js'
 import { authorizeInstructor } from '../_lib/instructorAuth.js'
+import { replaceStations } from '../_lib/replaceStations.js'
 
-// จัดการสถานีของ session: GET ?sessionId= | POST {sessionId, stations:[{name,kind}]}
+// จัดการสถานีของ session: GET ?sessionId= | POST {sessionId, stations:[{name,kind}], replace?}
 // | PATCH {id, name?, kind?} | DELETE ?id=
 const KINDS = ['practice', 'exam']
 
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { sessionId, stations } = req.body || {}
+    const { sessionId, stations, replace } = req.body || {}
     if (!sessionId || !Array.isArray(stations) || stations.length === 0) {
       res.status(400).json({ error: 'Missing fields' }); return
     }
@@ -42,6 +43,21 @@ export default async function handler(req, res) {
       .map((s) => ({ name: String(s?.name || '').trim().slice(0, 120), kind: s?.kind }))
       .filter((s) => s.name && KINDS.includes(s.kind))
     if (rows.length === 0) { res.status(400).json({ error: 'Invalid stations' }); return }
+
+    // replace:true = เปลี่ยนทั้งชุด (เลือกชุดหลักสูตร)
+    if (replace === true) {
+      if (rows.length > MAX_STATIONS) {
+        res.status(422).json({ error: `มีสถานีได้ไม่เกิน ${MAX_STATIONS} ฐาน` }); return
+      }
+      try {
+        const out = await replaceStations(admin, sessionId, rows)
+        if (!out.ok) { res.status(out.status).json({ error: out.error }); return }
+        res.status(200).json({ stations: out.stations })
+      } catch (err) {
+        res.status(500).json({ error: err.message })
+      }
+      return
+    }
 
     const { count } = await admin
       .from('session_stations').select('id', { count: 'exact', head: true }).eq('session_id', sessionId)
