@@ -23,6 +23,8 @@ const baseName = (name) => String(name || '').replace(/^ฐาน\s*\d+\s*:\s*/,
 
 // หาใบประเมินแนะนำจากชื่อฐาน (ฐานที่ครูตั้งชื่อเองคืน null)
 export function suggestedChecklistId(stationName) {
-  const match = DEFAULT_STATIONS.find((s) => baseName(s.name) === baseName(stationName))
-  return match && FIRST_AID_CHECKLISTS[match.checklistId] ? match.checklistId : null
+  const name = baseName(stationName)
+  const match = DEFAULT_STATIONS.find((s) => baseName(s.name) === name)
+  if (match) return FIRST_AID_CHECKLISTS[match.checklistId] ? match.checklistId : null
+  return Object.values(FIRST_AID_CHECKLISTS).find((c) => c.title === name)?.id || null
 }
