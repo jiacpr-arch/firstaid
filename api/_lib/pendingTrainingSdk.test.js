@@ -5,10 +5,13 @@ import { CONSENT_KEY, TRAINING_PIXEL_ID, loadTrainingPixel, revokeTrainingPixel,
 import { GOOGLE_CONSENT_KEY, TRAINING_GA4_ID, loadTrainingGoogle, revokeTrainingGoogle, saveGoogleConsent, trackGoogleLandingContact } from '../../src/lib/trainingGoogleAds.js'
 import { GOOGLE_SDK_STUB, META_SDK_STUB } from '../../scripts/ad-boundary-fixtures.mjs'
 
+// อ่านนาฬิกาครั้งเดียว: อายุ consent ต้องเท่ากับ TTL พอดี — เรียก Date.now() สองครั้งแล้วข้ามมิลลิวินาทีจะตกเป็นครั้งคราว
+const freshWindow = (now = Date.now()) => ({ issuedAt: now, expiresAt: now + 86400000 })
+
 // Only local synthetic SDK code is executed. Prepared script elements are never
 // fetched, and navigation is deliberately held so the retiring document lives.
 function fixture() {
-  const values = new Map([[CONSENT_KEY, 'granted'], [GOOGLE_CONSENT_KEY, JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000})]])
+  const values = new Map([[CONSENT_KEY, 'granted'], [GOOGLE_CONSENT_KEY, JSON.stringify({version:2,mode:'ads',...freshWindow()})]])
   const session = new Map(), scripts = [], records = [], navigation = []
   const storage = map => ({ getItem: key => map.get(key) || null, setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key) })
   const win = {

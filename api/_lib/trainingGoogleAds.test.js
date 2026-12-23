@@ -5,6 +5,9 @@ import { CONSENT_KEY, loadTrainingPixel, revokeTrainingPixel, TRAINING_PIXEL_ID,
 import { GOOGLE_CONSENT_KEY, GOOGLE_COOKIE_PREFIX, GOOGLE_PUBLIC_PAGE, TRAINING_GA4_ID, TRAINING_GOOGLE_ADS_ID, TRAINING_GOOGLE_LINE_CONVERSION, loadTrainingGoogle, readGoogleConsent, saveGoogleConsent, revokeTrainingGoogle, trackGoogleLandingContact } from '../../src/lib/trainingGoogleAds.js'
 import { installMarketingConsentStorageGuard, revokeTrainingMarketing } from '../../src/lib/trainingMarketing.js'
 
+// อ่านนาฬิกาครั้งเดียว: อายุ consent ต้องเท่ากับ TTL พอดี — เรียก Date.now() สองครั้งแล้วข้ามมิลลิวินาทีจะตกเป็นครั้งคราว
+const freshWindow = (now = Date.now()) => ({ issuedAt: now, expiresAt: now + 86400000 })
+
 function fixture(storage = {}) {
   const local = new Map(Object.entries(storage)), session = new Map(), scripts = [], cookies = [], handlers = {}, nativeHistory = [], navigation = []
   const store = map => ({ getItem: k => map.get(k) || null, setItem: (k, v) => map.set(k, v), removeItem: k => map.delete(k) })
@@ -38,14 +41,14 @@ test('Google requires its own fresh consent and public context before creating a
     assert.equal(f.scripts.length, 0)
   }
   for (const options of [{ enabled: false }, { publicLanding: false }]) {
-    const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+    const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
     assert.equal(f.load(options), false)
     assert.equal(f.scripts.length, 0)
   }
 })
 
 test('Google queues one clean explicit pageview, no matching, no automatic pageviews or cross-domain linking', () => {
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   assert.equal(f.load(), true)
   assert.equal(f.load(), false)
   assert.equal(f.scripts.length, 1)
@@ -72,7 +75,7 @@ test('Google queues one clean explicit pageview, no matching, no automatic pagev
 })
 
 test('Google and Meta grants, declines and SDK initialization remain independent', () => {
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   revokeTrainingPixel(f.win, f.doc)
   assert.equal(f.load(), true, 'Meta denial does not deny Google')
   assert.equal(f.win.fbq, undefined)
@@ -94,18 +97,18 @@ test('private, unsafe, revoked and unknown queue contexts fail closed', () => {
     ...['/learn', '/admin', '/auth/line/callback', '/?email=test@example.invalid', '/#token', '/?_gl=synthetic'].map(path => ({ location: new URL(path, GOOGLE_PUBLIC_PAGE.page_location) })),
   ]
   for (const patch of patches) {
-    const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+    const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
     Object.assign(f.win, patch)
     assert.equal(f.load(), false)
     assert.equal(f.scripts.length, 0)
   }
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   f.doc.referrer = 'https://firstaid.morroo.com/learn/private'
   assert.equal(f.load(), false)
 })
 
 test('public LINE click emits static contact intent and the verified contact conversion only', () => {
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   assert.equal(trackGoogleLandingContact(f.win, f.doc), false)
   f.load()
   assert.equal(trackGoogleLandingContact(f.win, f.doc), true)
@@ -122,7 +125,7 @@ test('public LINE click emits static contact intent and the verified contact con
 })
 
 test('Google withdrawal blocks collection and only clears its prefixed cookies', () => {
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   f.load()
   revokeTrainingGoogle(f.win, f.doc)
   assert.equal(f.win[`ga-disable-${TRAINING_GA4_ID}`], true)
@@ -135,7 +138,7 @@ test('Google withdrawal blocks collection and only clears its prefixed cookies',
 })
 
 test('Google storage failures never convert old grants or failed writes into consent', () => {
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   f.win.localStorage.setItem = () => { throw Error('blocked') }
   assert.equal(saveGoogleConsent(f.win, 'denied'), true)
   assert.equal(readGoogleConsent(f.win), 'denied')
@@ -152,7 +155,7 @@ test('Google storage failures never convert old grants or failed writes into con
 
 test('SDK-bearing SPA navigation becomes a full document navigation before URL mutation', () => {
   for (const method of ['pushState', 'replaceState']) {
-    const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+    const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
     f.load()
     const before = f.win.location.href
     f.win.history[method]({}, '', '/auth/line/callback?code=synthetic')
@@ -165,7 +168,7 @@ test('SDK-bearing SPA navigation becomes a full document navigation before URL m
 })
 
 test('private link clicks stop before React or later SDK listeners and never become SPA routes', () => {
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   f.load()
   let prevented = 0, stopped = 0
   f.handlers['document:click']({ button: 0, target: { closest: () => ({ href: 'https://firstaid.morroo.com/learn', hasAttribute: () => false }) }, preventDefault: () => prevented++, stopImmediatePropagation: () => stopped++ })
@@ -175,7 +178,7 @@ test('private link clicks stop before React or later SDK listeners and never bec
 })
 
 test('all-vendor pagehide revokes both and cached pages reload before reuse', () => {
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   f.load()
   loadTrainingPixel(f.win, f.doc, TRAINING_PIXEL_ID)
   installMarketingLifecycleGuard(f.win, f.doc, revokeTrainingMarketing)
@@ -189,7 +192,7 @@ test('all-vendor pagehide revokes both and cached pages reload before reuse', ()
 
 
 test('cross-tab Google withdrawal reloads the whole document but grants never auto-load', () => {
-  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) })
+  const f = fixture({ [GOOGLE_CONSENT_KEY]: JSON.stringify({version:2,mode:'ads',...freshWindow()}) })
   f.load()
   const cleanup = installMarketingConsentStorageGuard(f.win, f.doc)
   f.handlers.storage({ key: CONSENT_KEY })

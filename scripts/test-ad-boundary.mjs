@@ -96,7 +96,7 @@ async function fixture(options = {}) {
     if (!sessionStorage.getItem('__boundarySeeded')) {
       for (const [name, value] of Object.entries(options.storage || {})) localStorage.setItem(name, value)
       if (options.consent) localStorage.setItem(key, options.consent)
-      if (options.googleConsent) localStorage.setItem(googleKey, options.googleConsent === 'granted' ? JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) : options.googleConsent)
+      if (options.googleConsent) localStorage.setItem(googleKey, options.googleConsent === 'granted' ? JSON.stringify({version:2,mode:'ads',...(now => ({issuedAt:now,expiresAt:now+86400000}))(Date.now())}) : options.googleConsent)
       if (options.openaiConsent) localStorage.setItem(openaiKey, options.openaiConsent)
       // These tests exercise the separate per-vendor choices after the site-level choice.
       localStorage.setItem('jia_consent_firstaid_morroo_com', JSON.stringify({v:1,necessary:true,analytics:true,marketing:true}))
