@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { adminFetch } from '../../utils/adminFetch'
+import { isCprExam } from '../../../api/_lib/cprExam.js'
+import CourseSetPicker from './CourseSetPicker'
 import { DEFAULT_STATIONS, STATION_KIND_META } from '../../data/checkinStations'
 
-// จัดการสถานีของ session: เพิ่มชุดมาตรฐาน / เพิ่มเอง / เปลี่ยนชนิด / ลบ
+// จัดการสถานีของ session: เลือกชุดหลักสูตรตามอาชีพ/สถานที่ / เพิ่มชุดมาตรฐาน / เพิ่มเอง / เปลี่ยนชนิด / ลบ
 export default function StationManager({ sessionId, stations, onChanged, fetcher = adminFetch }) {
   const [name, setName] = useState('')
   const [kind, setKind] = useState('practice')
@@ -25,6 +27,10 @@ export default function StationManager({ sessionId, stations, onChanged, fetcher
     body: JSON.stringify({ sessionId, stations: DEFAULT_STATIONS.map(({ name: n, kind: k }) => ({ name: n, kind: k })) }),
   })
 
+  const applyCourse = (list) => call('/api/attendance/stations', {
+    method: 'POST', body: JSON.stringify({ sessionId, stations: list, replace: true }),
+  })
+
   const addOne = async () => {
     if (!name.trim()) return
     if (await call('/api/attendance/stations', {
@@ -43,10 +49,16 @@ export default function StationManager({ sessionId, stations, onChanged, fetcher
 
   return (
     <div className="card" style={{ marginTop: 8 }}>
+      <CourseSetPicker existingCount={stations.length} busy={busy} onApply={applyCourse} />
       {stations.length === 0 && (
-        <button type="button" className="btn btn-primary btn-block" disabled={busy} onClick={addDefaults}>
+        <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 8 }} disabled={busy} onClick={addDefaults}>
           <Plus size={16} /> เพิ่มฐานมาตรฐานปฐมพยาบาล
         </button>
+      )}
+      {stations.some((st) => st.kind === 'exam') && !stations.some((st) => isCprExam(st)) && (
+        <div className="callout callout-warning" style={{ marginTop: 8 }}>
+          คลาสนี้ยังไม่มีฐานสอบ CPR + AED — นักเรียนจะไม่ได้ใบประกาศภาคปฏิบัติ ให้เพิ่มฐานชื่อ “สอบปฏิบัติ” ชนิดสอบ
+        </div>
       )}
       {stations.map((st) => (
         <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>

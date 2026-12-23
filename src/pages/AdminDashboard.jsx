@@ -11,6 +11,7 @@ const GROUPS = [
     items: [
       { to: '/admin/teach', label: 'คลาสของฉัน', desc: 'สร้างคลาส · ดูความพร้อมนักเรียน · เช็คชื่อวันอบรม · รายงาน LINE', icon: GraduationCap, color: '#0F766E' },
       { to: '/admin/guide', label: 'คู่มือผู้สอน', desc: 'วิธีสร้างคลาส รหัสผู้ช่วย เช็คชื่อ สถานี รายงาน LINE และขายหมวด CPR', icon: BookOpen, color: '#475569' },
+      { to: '/admin/courses', label: 'แผนการสอน 24 หลักสูตร', desc: 'แผนตามอาชีพ/สถานที่ เหตุจำลอง และใบสอนรายฐาน', icon: BookOpen, color: '#266B44' },
     ],
   },
   {

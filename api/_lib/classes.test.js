@@ -184,3 +184,26 @@ test('setClassCapacity updates the cohort and the CPR code quota', async () => {
   assert.equal(db.tables.lead_promo_codes[0].max_uses, null)
   assert.equal(await setClassCapacity(db, 'missing', 10), null)
 })
+
+test('createClass ใส่ฐานของชุดหลักสูตรตามลำดับ; ไม่เลือก = ไม่มีฐาน', async () => {
+  const db = fakeDb({}, { uniqueCols: uniq })
+  await createClass(db, { name: 'ไม่เลือก' })
+  assert.equal((db.tables.session_stations || []).length, 0)
+  const c = await createClass(db, { name: 'อาคาร', stations: [{ name: 'ฐาน 1: ก', kind: 'practice' }, { name: 'สอบปฏิบัติ', kind: 'exam' }] })
+  assert.equal(c.stationCount, 2)
+  assert.deepEqual(
+    db.tables.session_stations.map((s) => [s.session_id, s.name, s.kind, s.sort_order]),
+    [[c.sessionId, 'ฐาน 1: ก', 'practice', 0], [c.sessionId, 'สอบปฏิบัติ', 'exam', 1]],
+  )
+})
+
+test('createClass ย้อนทั้งคลาสถ้าใส่ฐานไม่สำเร็จ', async () => {
+  const db = fakeDb({}, { uniqueCols: uniq })
+  const broken = {
+    ...db,
+    from: (t) => (t === 'session_stations' ? { insert: async () => ({ error: new Error('boom') }) } : db.from(t)),
+  }
+  await assert.rejects(() => createClass(broken, { name: 'Fail', stations: [{ name: 'ก', kind: 'practice' }] }))
+  assert.equal(db.tables.cohorts.length, 0)
+  assert.equal(db.tables.practical_sessions.length, 0)
+})
