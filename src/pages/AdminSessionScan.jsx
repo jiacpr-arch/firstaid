@@ -146,7 +146,7 @@ export default function AdminSessionScan() {
       const student = picking
       setPicking(null)
       setGroupSaved('')
-      const msg = `บันทึก ${chosen.length} ฐาน${body.examPassed ? ' · สอบผ่าน' : ''}`
+      const msg = `บันทึก ${chosen.length} ฐาน${body.examPassed ? ' · สอบผ่าน' : ''}${body.certNote ? ` · ${body.certNote}` : ''}`
       setLast({ ok: true, name: student.name, learnerId: student.id, message: msg })
       setRecent((r) => [{ name: `${student.name} → ${msg}`, at: Date.now() }, ...r].slice(0, 8))
       if (exam && !examPassed) {
@@ -174,7 +174,7 @@ export default function AdminSessionScan() {
       const body = await resp.json().catch(() => ({}))
       if (!resp.ok) { alert(body.error || 'บันทึกผลไม่สำเร็จ'); return }
       // ใบเซอร์ภาคปฏิบัติ: เซิร์ฟเวอร์ออกให้เองเมื่อสอบผ่าน
-      setLast({ ok: true, name: grading.student.name, message: result.passed ? 'บันทึกผล: ผ่าน' : 'บันทึกผล: ไม่ผ่าน' })
+      setLast({ ok: true, name: grading.student.name, message: `${result.passed ? 'บันทึกผล: ผ่าน' : 'บันทึกผล: ไม่ผ่าน'}${body.certNote ? ` · ${body.certNote}` : ''}` })
       setGrading(null)
       busyRef.current = false
     } finally { setSaving(false) }

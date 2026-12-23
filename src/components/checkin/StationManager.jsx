@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { adminFetch } from '../../utils/adminFetch'
+import { isCprExam } from '../../../api/_lib/cprExam.js'
 import CourseSetPicker from './CourseSetPicker'
 import { DEFAULT_STATIONS, STATION_KIND_META } from '../../data/checkinStations'
 
@@ -53,6 +54,11 @@ export default function StationManager({ sessionId, stations, onChanged, fetcher
         <button type="button" className="btn btn-secondary btn-block" style={{ marginTop: 8 }} disabled={busy} onClick={addDefaults}>
           <Plus size={16} /> เพิ่มฐานมาตรฐานปฐมพยาบาล
         </button>
+      )}
+      {stations.some((st) => st.kind === 'exam') && !stations.some((st) => isCprExam(st)) && (
+        <div className="callout callout-warning" style={{ marginTop: 8 }}>
+          คลาสนี้ยังไม่มีฐานสอบ CPR + AED — นักเรียนจะไม่ได้ใบประกาศภาคปฏิบัติ ให้เพิ่มฐานชื่อ “สอบปฏิบัติ” ชนิดสอบ
+        </div>
       )}
       {stations.map((st) => (
         <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>

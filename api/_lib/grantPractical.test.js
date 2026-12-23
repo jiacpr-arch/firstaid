@@ -13,6 +13,7 @@ test('pickExamStation prefers the station named สอบ, else the last exam st
   assert.equal(pickExamStation(st).id, '2')
   assert.equal(pickExamStation(st.filter((s) => s.id !== '2')).id, '1')
   assert.equal(pickExamStation([{ id: 'p', kind: 'practice' }]), null)
+  assert.equal(pickExamStation([{ id: 'x', name: 'ฐาน 4: แผลไหม้', kind: 'exam' }]), null)
 })
 
 const enrollments = [

@@ -1,5 +1,6 @@
 import { loadClassCertificates } from './classCertificates.js'
 import { issuePracticalCertificate } from './issuePractical.js'
+import { isCprExam } from './cprExam.js'
 
 // "ให้ผ่านภาคปฏิบัติ" ย้อนหลังจากแท็บใบประกาศของคลาส (/admin/teach) — ใช้เมื่อวันอบรมครูไม่ได้บันทึกผล
 // ฐานสอบในแอป (หน้าสแกนต้องสแกน QR จากมือถือนักเรียน ทำย้อนหลังไม่ได้) แอดมินยืนยันว่าประเมินแล้วผ่านจริง
@@ -9,9 +10,9 @@ import { issuePracticalCertificate } from './issuePractical.js'
 // issuePracticalCertificate ตัวเดียวกับหน้าสแกน — ยังไม่มีใบทฤษฎีจะรอไว้ แล้วออกเองเมื่อผ่าน Post-test
 // (retryPracticalForLearner) รอบที่ไม่มีสถานี การเช็คชื่อที่อนุมัติแล้วพอ ออกใบได้เลย
 
-// ฐานสอบที่ใช้บันทึก: ชื่อมีคำว่า "สอบ" ก่อน ไม่งั้นฐานสอบตัวสุดท้ายตามลำดับ
+// ฐานสอบที่ใช้บันทึก: เฉพาะฐานสอบ CPR + AED (เงื่อนไขของใบประกาศ) — ชื่อมีคำว่า "สอบ" ก่อน ไม่งั้นฐานสอบตัวสุดท้ายตามลำดับ
 export function pickExamStation(stations = []) {
-  const exams = stations.filter((s) => s.kind === 'exam')
+  const exams = stations.filter((s) => isCprExam(s))
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   return exams.find((s) => /สอบ/.test(s.name || '')) || exams[exams.length - 1] || null
 }
@@ -42,7 +43,7 @@ export async function grantPractical(admin, cohortId, learnerIds, actor, { issue
     const stations = stationsBySession.get(sessionId)
     if (stations.length) {
       const exam = pickExamStation(stations)
-      if (!exam) { out.skipped.push({ name, reason: 'รอบอบรมนี้ไม่มีฐานสอบ' }); continue }
+      if (!exam) { out.skipped.push({ name, reason: 'รอบอบรมนี้ไม่มีฐานสอบ CPR + AED' }); continue }
       const result = { passed: true, note }
       const { data: existing, error: xErr } = await admin.from('station_checkins').select('id, passed')
         .eq('station_id', exam.id).eq('learner_id', r.learnerId).maybeSingle()

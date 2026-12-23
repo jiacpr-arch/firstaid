@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { retryPracticalForLearner } from './issuePractical.js'
+import { issuePracticalCertificate, retryPracticalForLearner } from './issuePractical.js'
+import { isCprExam } from './cprExam.js'
 import { fakeDb } from './fakeDb.js'
 
 const L = 'learner-1'
@@ -26,7 +27,7 @@ test('no stations: approved attendance is enough once the theory cert exists', a
 })
 
 test('session with an exam station: no cert until the exam was passed', async () => {
-  const stations = [{ id: 'p1', session_id: 'ses-1', kind: 'practice' }, { id: 'x1', session_id: 'ses-1', kind: 'exam' }]
+  const stations = [{ id: 'p1', session_id: 'ses-1', kind: 'practice' }, { id: 'x1', session_id: 'ses-1', name: 'สอบปฏิบัติ', kind: 'exam' }]
   const db = seed({ stations, checkins: [{ session_id: 'ses-1', station_id: 'x1', learner_id: L, passed: false }] })
   assert.equal(await retryPracticalForLearner(db, L), null)
   assert.equal(practical(db).length, 0)
@@ -69,4 +70,31 @@ test('a class JIA has not certified never issues the JIA practical certificate; 
   const certified = seed({ cohort: { id: 'co-1', jia_certified: true } })
   assert.equal((await retryPracticalForLearner(certified, L)).status, 200)
   assert.equal(practical(certified).length, 1)
+})
+
+test('passing only a non-CPR exam station never issues; passing CPR + AED does', async () => {
+  const stations = [
+    { id: 'snake', session_id: 'ses-1', name: 'ฐาน 4: งู สัตว์ และแมลง', kind: 'exam' },
+    { id: 'cpr', session_id: 'ses-1', name: 'ฐาน 1: CPR ผู้ใหญ่ + AED', kind: 'exam' },
+  ]
+  const db = seed({ stations, checkins: [{ session_id: 'ses-1', station_id: 'snake', learner_id: L, passed: true, checklist_id: 'S16' }] })
+  assert.equal(await retryPracticalForLearner(db, L), null)
+  const r = await issuePracticalCertificate(db, 'att-1')
+  assert.deepEqual([r.status, r.body.reason], [409, 'cpr_exam_required'])
+  assert.equal(practical(db).length, 0)
+
+  db.tables.station_checkins.push({ session_id: 'ses-1', station_id: 'cpr', learner_id: L, passed: true, checklist_id: 'cprAed' })
+  assert.equal((await issuePracticalCertificate(db, 'att-1')).status, 200)
+  assert.equal(practical(db).length, 1)
+})
+
+test('isCprExam: the recorded sheet decides, else the station name', () => {
+  const exam = (name) => ({ name, kind: 'exam' })
+  assert.equal(isCprExam(exam('สอบปฏิบัติ')), true)
+  assert.equal(isCprExam(exam('สอบปฏิบัติ'), 'S16'), false)
+  assert.equal(isCprExam(exam('ฐานรวม'), 'cprAed'), true)
+  assert.equal(isCprExam(exam('สอบ CPR รอบบ่าย')), true)
+  assert.equal(isCprExam(exam('ฐาน 2: CPR และสำลักในเด็ก')), false)
+  assert.equal(isCprExam(exam('ฐานรวม')), false)
+  assert.equal(isCprExam({ name: 'CPR', kind: 'practice' }), false)
 })
