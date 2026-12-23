@@ -56,6 +56,7 @@ const CprGuide = lazy(() => import('./pages/CprGuide'))
 const Buy = lazy(() => import('./pages/Buy'))
 // หน้าขายสำหรับผู้สอน/องค์กร (ราคาแพ็กเกจรายคลาส + ปุ่ม LINE)
 const Instructors = lazy(() => import('./pages/Instructors'))
+const HybridCourse = lazy(() => import('./pages/HybridCourse'))
 // หน้าผู้สอนภายนอก: ใส่รหัสผู้สอนของคลาส แล้วดูความพร้อมของนักเรียนทั้งคลาส (อ่านอย่างเดียว)
 const InstructorClass = lazy(() => import('./pages/InstructorClass'))
 
@@ -258,6 +259,7 @@ export default function App() {
         <Route path="/buy" element={<Suspense fallback={<div className="page-container text-caption">กำลังโหลด…</div>}><Buy /></Suspense>} />
         <Route path="/class" element={<Suspense fallback={<div className="page-container text-caption">กำลังโหลด…</div>}><InstructorClass /></Suspense>} />
         <Route path="/instructors" element={<Suspense fallback={<div className="page-container text-caption">กำลังโหลด…</div>}><Instructors /></Suspense>} />
+        <Route path="/hybrid-2h" element={<Suspense fallback={<div className="page-container text-caption">กำลังโหลด…</div>}><HybridCourse /></Suspense>} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/news" element={<News />} />
         <Route path="/schedule" element={<Schedule />} />

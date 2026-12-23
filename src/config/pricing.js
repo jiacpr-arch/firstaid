@@ -28,6 +28,16 @@ export function isChapterUnlocked(chapter, unlockedChapters) {
 // ใน Hub (price 99900 สตางค์) ถ้าแก้ราคาที่ Hub ต้องแก้ตรงนี้ด้วย
 export const PRACTICAL_COURSE_PRICE = 999
 
+// คอร์สไฮบริด 2 ชม. สำหรับลูกค้าองค์กร/กลุ่ม (หน้า /hybrid-2h) — ออนไลน์ล่วงหน้า + ปฏิบัติ/สอบหน้างาน
+// ไม่มีปุ่มจ่ายเงินในเว็บ: ทุกปุ่มไป LINE/โทร แล้วทีมงานออกใบเสนอราคา ตัวเลขเดียวกับเอกสารหลักสูตรที่ส่งลูกค้า
+export const HYBRID_2H_COURSE = {
+  pricePerPerson: 1500,
+  maxPerInstructor: 7,
+  retakeMax: 3,
+  phone: '0909791212',
+  phoneDisplay: '090-979-1212',
+}
+
 // ข้อเสนอสำหรับผู้สอน/องค์กรที่เปิดคลาสของตัวเอง (หน้า /instructors) — ตัวเลขชุดเดียวกับ acls-emr
 // (src/config/premiumPlans.js → CLASS_SEAT_PLAN) ทุกเว็บของ JIA แสดงราคาเดียวกัน แก้ที่หนึ่งต้องแก้อีกที่ด้วย
 // เว็บนี้ยังไม่มีหน้าจ่ายเงินรายคลาส: ผู้สอนทัก LINE แล้วแอดมินสร้างคลาสให้ (api/classes/create.js — เฉพาะแอดมิน)
