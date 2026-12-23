@@ -154,7 +154,7 @@ async function fixture(options = {}) {
       localStorage.setItem('jia_consent_firstaid_morroo_com', JSON.stringify({v:1,necessary:true,analytics:true,marketing:true}))
       sessionStorage.setItem('__entitlementSeeded', '1')
       localStorage.setItem('firstaid.learner', JSON.stringify({ state: { learner: { id: 'synthetic-learner-a', name: '' } }, version: 0 }))
-      if (savedGrants) for (const key of Object.values(consent)) localStorage.setItem(key, key.includes('_google_') ? JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) : 'granted')
+      if (savedGrants) for (const key of Object.values(consent)) localStorage.setItem(key, key.includes('_google_') ? JSON.stringify({version:2,mode:'ads',...(now => ({issuedAt:now,expiresAt:now+86400000}))(Date.now())}) : 'granted')
     }
     const report = (kind, extra = {}) => window.__recordEntitlementBoundary(kind, {
       documentId: window.__entitlementDocumentId,
@@ -347,7 +347,7 @@ try {
   await run('failure retry gap blocks stale consent handlers until resolved empty', { hold: true }, async f => {
     await f.release({}, 503)
     await f.page.evaluate(keys => {
-      for (const key of Object.values(keys)) localStorage.setItem(key, key.includes('_google_') ? JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) : 'granted')
+      for (const key of Object.values(keys)) localStorage.setItem(key, key.includes('_google_') ? JSON.stringify({version:2,mode:'ads',...(now => ({issuedAt:now,expiresAt:now+86400000}))(Date.now())}) : 'granted')
       window.__entitlementTest.staleLoaders()
     }, CONSENT)
     f.noAds()
@@ -438,7 +438,7 @@ try {
     assert.equal((await f.state()).currentKey, true)
     assert.equal(await f.page.getByRole('dialog').count(), 0, 'Older pending fetch must still suppress consent UI')
     await f.page.evaluate(keys => {
-      for (const key of Object.values(keys)) localStorage.setItem(key, key.includes('_google_') ? JSON.stringify({version:2,mode:'ads',issuedAt:Date.now(),expiresAt:Date.now()+86400000}) : 'granted')
+      for (const key of Object.values(keys)) localStorage.setItem(key, key.includes('_google_') ? JSON.stringify({version:2,mode:'ads',...(now => ({issuedAt:now,expiresAt:now+86400000}))(Date.now())}) : 'granted')
       window.__entitlementTest.staleLoaders()
     }, CONSENT)
     f.noAds()

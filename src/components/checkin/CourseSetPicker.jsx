@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ListPlus } from 'lucide-react'
+import CourseSetSelect from './CourseSetSelect'
 import {
-  CORE_STATIONS, COURSE_GROUPS, COURSE_SETS, STATION_NAMES,
+  CORE_STATIONS, STATION_NAMES,
   buildCourseStations, courseSetById, defaultStationCodes,
 } from '../../data/courseSets'
 
@@ -64,14 +65,7 @@ export default function CourseSetPicker({ existingCount, busy, onApply }) {
   return (
     <div>
       <label className="label" htmlFor="course-set">ชุดหลักสูตร</label>
-      <select id="course-set" className="input" value={courseId} disabled={busy} onChange={(e) => choose(e.target.value)}>
-        <option value="">— เลือกตามอาชีพหรือสถานที่ —</option>
-        {COURSE_GROUPS.map((g) => (
-          <optgroup key={g.id} label={g.label}>
-            {COURSE_SETS.filter((c) => c.group === g.id).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </optgroup>
-        ))}
-      </select>
+      <CourseSetSelect id="course-set" value={courseId} disabled={busy} onChange={choose} placeholder="— เลือกตามอาชีพหรือสถานที่ —" />
 
       {course && (
         <>
