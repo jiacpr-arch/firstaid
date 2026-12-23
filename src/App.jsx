@@ -62,6 +62,7 @@ const InstructorClass = lazy(() => import('./pages/InstructorClass'))
 const AdminLogin = lazy(() => import('./pages/AdminLogin'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
 const AdminSessions = lazy(() => import('./pages/AdminSessions'))
+const AdminCourses = lazy(() => import('./pages/AdminCourses'))
 const AdminTeachGuide = lazy(() => import('./pages/AdminTeachGuide'))
 const AdminSessionDetail = lazy(() => import('./pages/AdminSessionDetail'))
 const AdminSessionScan = lazy(() => import('./pages/AdminSessionScan'))
@@ -237,6 +238,9 @@ export default function App() {
         } />
         <Route path="/admin/teach/report" element={
           <Suspense fallback={<AdminFallback />}><RequireAdmin><TeachReport /></RequireAdmin></Suspense>
+        } />
+        <Route path="/admin/courses" element={
+          <Suspense fallback={<AdminFallback />}><RequireAdmin><AdminCourses /></RequireAdmin></Suspense>
         } />
         <Route path="/admin/guide" element={
           <Suspense fallback={<AdminFallback />}><RequireAdmin><AdminTeachGuide /></RequireAdmin></Suspense>
