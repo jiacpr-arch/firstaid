@@ -14,6 +14,13 @@ import { suggestedChecklistId } from '../../src/data/checkinStations.js'
 // POST { action:'bulk', sessionId, payload | learnerId, stationIds:[...], examPassed? }
 //      → สแกนครั้งเดียว เช็คชื่อหลายฐานพร้อมกัน; examPassed:true = ฐานสอบที่เลือก "ผ่านครบทุกข้อ"
 //        (คอร์สนี้ผู้ผ่านต้องทำได้ครบทุกข้ออยู่แล้ว) — ไม่ส่ง = เช็คชื่อฐานสอบไว้ รอให้คะแนนรายข้อ
+// ออกใบภาคปฏิบัติ (ล้มเหลวได้ ไม่กระทบการบันทึกผล) — คืนข้อความเมื่อผ่านฐานสอบแล้วแต่ยังขาดฐาน CPR + AED
+async function issueAndNote(admin, attendanceId) {
+  if (!attendanceId) return null
+  const r = await issuePracticalCertificate(admin, attendanceId).catch(() => null)
+  return r?.body?.reason === 'cpr_exam_required' ? r.body.error : null
+}
+
 export default async function handler(req, res) {
   if (applyCors(req, res)) return
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return }
@@ -78,10 +85,10 @@ export default async function handler(req, res) {
       }
     }
     // ใบเซอร์ภาคปฏิบัติออกเมื่อสอบผ่าน (เหมือนบันทึกผลทีละฐาน)
-    if (passedExam && a.attendanceId) await issuePracticalCertificate(admin, a.attendanceId).catch(() => {})
+    const certNote = passedExam ? await issueAndNote(admin, a.attendanceId) : null
     res.status(200).json({
       ok: true, student, attendanceId: a.attendanceId || null,
-      added: plan.insertIds.length, examIds: plan.examIds, examPassed: passedExam,
+      added: plan.insertIds.length, examIds: plan.examIds, examPassed: passedExam, certNote,
     })
     return
   }
@@ -116,8 +123,8 @@ export default async function handler(req, res) {
     if (error) { res.status(500).json({ error: error.message }); return }
     const a = await approveAttendance(admin, s.session, student, actor.user, r.method)
     // ในคลาสที่มีสถานี ใบเซอร์ภาคปฏิบัติออกเมื่อสอบผ่านเท่านั้น
-    if (passed && a.attendanceId) await issuePracticalCertificate(admin, a.attendanceId).catch(() => {})
-    res.status(200).json({ ok: true, student, attendanceId: a.attendanceId || null })
+    const certNote = passed ? await issueAndNote(admin, a.attendanceId) : null
+    res.status(200).json({ ok: true, student, attendanceId: a.attendanceId || null, certNote })
     return
   }
 

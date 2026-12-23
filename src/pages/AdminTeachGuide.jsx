@@ -290,7 +290,7 @@ export default function AdminTeachGuide() {
       <div className="card" style={{ marginTop: 12 }}>
         <div className="text-body-strong">ใบเซอร์ภาคปฏิบัติออกเมื่อครบ 3 ข้อ</div>
         <ol style={{ ...list, listStyle: 'decimal' }}>
-          <li>ผ่านภาคปฏิบัติ — เข้าครบทุกฐานฝึก และผ่านฐานสอบทุกข้อที่มี ★</li>
+          <li>ผ่านภาคปฏิบัติ — เข้าครบทุกฐานฝึก และผ่านฐานสอบ <b>CPR + AED</b> ทุกข้อที่มี ★ (ผ่านฐานสอบอื่นอย่างเดียวไม่ออกใบ)</li>
           <li>สอบหลังเรียน (ภาคทฤษฎี) ผ่านแล้ว</li>
           <li>มีชื่อบนบัตรนักเรียน JIA และเข้าสู่ระบบด้วย LINE</li>
         </ol>
