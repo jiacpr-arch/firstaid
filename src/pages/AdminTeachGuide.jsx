@@ -76,6 +76,24 @@ const HYBRID_2H_EQUIPMENT = [
   ['มือถือครูที่ล็อกอินแล้ว + เน็ต', 'สแกน QR และให้คะแนน'],
 ]
 
+// คลาสไฮบริด 2 ชม. เกิน 7 คน: ผู้สอน = ปัดขึ้น(จำนวนคน ÷ 7) แบ่งกลุ่มไม่เกิน 7 คนต่อผู้สอน
+// (ข้อเสนอ ยังไม่เคยลองสอนจริง — จำนวนอุปกรณ์ปรับตามที่มี)
+const HYBRID_2H_STAFFING = [
+  ['1–7 คน', '1', 'ไม่แบ่ง', '4', '2'],
+  ['8–14 คน', '2', 'A / B', '4', '2'],
+  ['15–21 คน', '3', 'A / B / C', '8', '4'],
+  ['22–28 คน', '4', 'A / B / C / D', '8', '4'],
+]
+
+// 14 คน / ผู้สอน 2 คน: ตารางสอน 2 ชม. เท่าเดิม ใช้อุปกรณ์ชุดเดียวด้วยการสลับกลุ่ม
+const HYBRID_2H_TWO_GROUPS = [
+  ['0:00–0:10', 'เช็คชื่อ แบ่งกลุ่ม A/B', 'ทั้งห้อง (ผู้สอนทั้ง 2 คน)'],
+  ['0:10–0:50', 'CPR + AED (40 นาที)', 'สำลัก → จัดท่าตะแคง → ห้ามเลือด (15 + 10 + 15 นาที)'],
+  ['0:50–1:30', 'สำลัก → จัดท่าตะแคง → ห้ามเลือด', 'CPR + AED (40 นาที)'],
+  ['1:30–1:55', 'สอบปฏิบัติ กลุ่ม A (7 คน) — ผู้สอน 1', 'สอบปฏิบัติ กลุ่ม B (7 คน) — ผู้สอน 2'],
+  ['1:55–2:00', 'สรุปผล แจ้งคนที่ต้องสอบซ่อม', 'ทั้งห้อง'],
+]
+
 // ข้อความสำเร็จรูปให้ครูคัดลอกไปวางในกลุ่ม LINE นักเรียน (ใส่รหัสคลาสเองตรง ______)
 const STUDENT_LINE_MESSAGE = [
   'ขั้นตอนสำหรับนักเรียน — อบรมปฐมพยาบาลภาคปฏิบัติ',
@@ -195,7 +213,7 @@ export default function AdminTeachGuide() {
         <Link to="/admin/teach" className="btn btn-primary btn-block" style={{ marginTop: 12 }}>เริ่มเลย → ไปหน้าคลาสของฉัน</Link>
       </div>
       <div className="text-caption" style={{ marginTop: 8 }}>
-        ข้ามไป: <a href="#hybrid-2h">คลาสไฮบริด 2 ชม. (7 คน)</a> · <a href="#cpr-class">คลาสรวม CPR + ปฐมพยาบาล</a> · <a href="#cpr-chapter">ขายหมวด {CPR_CHAPTER} CPR & AED ให้คนทั่วไป</a> ·
+        ข้ามไป: <a href="#hybrid-2h">คลาสไฮบริด 2 ชม. (7 คน)</a> · <a href="#hybrid-2h-more">เกิน 7 คน</a> · <a href="#cpr-class">คลาสรวม CPR + ปฐมพยาบาล</a> · <a href="#cpr-chapter">ขายหมวด {CPR_CHAPTER} CPR & AED ให้คนทั่วไป</a> ·
         คู่มือนักเรียน CPR <Link to="/cpr/guide">firstaid.morroo.com/cpr/guide</Link>
       </div>
 
@@ -417,6 +435,75 @@ export default function AdminTeachGuide() {
       <p className="text-caption" style={{ marginTop: 6 }}>
         จำนวนเป็นค่าแนะนำ ปรับตามของที่มีจริง — ถ้ามีหุ่นแค่ 2 ตัว ให้ขยายช่วงฝึก CPR หรือรับไม่เกิน 6 คน
         · ทดสอบสัญญาณเน็ตที่ห้องก่อนวันจริง เพราะการสแกนและให้คะแนนต้องออนไลน์
+      </p>
+
+      <h3 id="hybrid-2h-more" style={{ fontSize: 16, fontWeight: 700, margin: '24px 0 6px' }}>ถ้ามีนักเรียนเกิน 7 คน</h3>
+      <p className="text-body">
+        <b>จำนวนผู้สอน = จำนวนนักเรียน ÷ 7 ปัดขึ้น</b> และแบ่งกลุ่มไม่เกิน 7 คนต่อผู้สอน 1 คน — ตารางยังเป็น 2 ชั่วโมงเท่าเดิม
+      </p>
+      <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+          <thead>
+            <tr style={{ borderBottom: '1px solid var(--color-border)', textAlign: 'left' }}>
+              <th style={{ padding: '10px 12px' }}>นักเรียน</th>
+              <th style={{ padding: '10px 8px' }}>ผู้สอน</th>
+              <th style={{ padding: '10px 8px' }}>กลุ่ม</th>
+              <th style={{ padding: '10px 8px' }}>หุ่น CPR</th>
+              <th style={{ padding: '10px 12px' }}>AED ฝึก</th>
+            </tr>
+          </thead>
+          <tbody>
+            {HYBRID_2H_STAFFING.map(([n, t, g, m, a], i, arr) => (
+              <tr key={n} style={{ borderBottom: i === arr.length - 1 ? 0 : '1px solid var(--color-border)' }}>
+                <td style={{ padding: '10px 12px', fontWeight: 700, whiteSpace: 'nowrap' }}>{n}</td>
+                <td style={{ padding: '10px 8px' }}>{t}</td>
+                <td style={{ padding: '10px 8px' }}>{g}</td>
+                <td style={{ padding: '10px 8px' }}>{m}</td>
+                <td style={{ padding: '10px 12px' }}>{a}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-caption" style={{ marginTop: 6 }}>
+        เกิน 28 คน ให้แยกเป็นหลายรอบ · ฐาน CPR + AED เปิดพร้อมกันได้สูงสุด 2 ฐานต่อรอบ 40 นาที จึงต้องมีอุปกรณ์เป็น 2 ชุดเมื่อมี 15 คนขึ้นไป
+      </p>
+
+      <h4 style={{ fontSize: 15, fontWeight: 700, margin: '16px 0 6px' }}>ตัวอย่าง 8–14 คน (ผู้สอน 2 คน อุปกรณ์ชุดเดียว)</h4>
+      <p className="text-body">
+        แบ่งกลุ่ม A และ B ให้ผู้สอนคนหนึ่งสอน CPR + AED กับกลุ่มหนึ่ง อีกคนสอนทักษะที่เหลือ (ไม่ใช้หุ่น) กับอีกกลุ่ม แล้วสลับกันกลางคาบ
+        ช่วงสอบผู้สอนทั้งสองคุมสอบพร้อมกันคนละกลุ่ม
+      </p>
+      <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+          <thead>
+            <tr style={{ borderBottom: '1px solid var(--color-border)', textAlign: 'left' }}>
+              <th style={{ padding: '10px 12px' }}>เวลา</th>
+              <th style={{ padding: '10px 8px' }}>กลุ่ม A</th>
+              <th style={{ padding: '10px 12px' }}>กลุ่ม B</th>
+            </tr>
+          </thead>
+          <tbody>
+            {HYBRID_2H_TWO_GROUPS.map(([time, a, b], i, arr) => (
+              <tr key={time} style={{ borderBottom: i === arr.length - 1 ? 0 : '1px solid var(--color-border)' }}>
+                <td style={{ padding: '10px 12px', fontWeight: 700, whiteSpace: 'nowrap', verticalAlign: 'top' }}>{time}</td>
+                <td style={{ padding: '10px 8px', verticalAlign: 'top' }}>{a}</td>
+                <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>{b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style={{ fontSize: 15, fontWeight: 700, margin: '16px 0 6px' }}>ตั้งค่าในระบบ</h4>
+      <ol style={{ ...list, listStyle: 'decimal' }}>
+        <li>ตั้ง <b>จำนวนผู้เรียนสูงสุด = 7 × จำนวนผู้สอน</b> (เช่น 2 คน → 14)</li>
+        <li>ผู้สอนคนที่ 2 ขึ้นไปใช้ <b>รหัสผู้ช่วย 8 ตัว</b> ของคลาสที่ <code>/scan/:id</code> ไม่ต้องมีบัญชีแอดมิน</li>
+        <li>แบ่งกลุ่ม A/B/C/D ที่หน้าสแกน ส่วนฐานและการติ๊กเหมือนคลาส 7 คน — <b>ห้ามใช้ “ผ่านทุกฐาน”</b> เพราะข้ามการคุมสอบ</li>
+        <li>ระบบไม่ตรวจว่าใครมีคุณสมบัติคุมสอบ และใบเซอร์มีช่องชื่อผู้สอนช่องเดียวต่อคลาส — ตกลงกันก่อนว่าใครคุมสอบและใส่ชื่อใคร</li>
+      </ol>
+      <p className="text-caption" style={{ marginTop: 6 }}>
+        ส่วนนี้เป็นข้อเสนอ ยังไม่เคยลองสอนจริง — ลองจับเวลาช่วงสอบรอบแรก (ผู้สอนคุมสอบได้ราว 3 นาทีต่อคน)
       </p>
 
       <h2 id="cpr-class" style={{ ...h2, display: 'flex', alignItems: 'center', gap: 8 }}>
