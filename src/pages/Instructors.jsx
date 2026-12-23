@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Building2, Check, MessageCircle, Ticket, Users } from 'lucide-react'
+import { ArrowLeft, Building2, Check, Clock, MessageCircle, Ticket, Users } from 'lucide-react'
 import { INSTRUCTOR_OFFER, instructorSeatPrice, isFoundingPriceActive } from '../config/pricing'
 import { lineMessageUrl } from '../utils/lineLinks'
 import Seo from '../components/Seo'
@@ -80,6 +80,9 @@ export default function Instructors() {
       </section>
 
       <div className="card" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <Link to="/hybrid-2h" className="text-body-strong" style={{ display: 'flex', alignItems: 'center', gap: 8 }} data-testid="instructors-hybrid-link">
+          <Clock size={16} /> หลักสูตรไฮบริด 2 ชั่วโมง — เรียนออนไลน์ก่อน ฝึกและสอบหน้างาน
+        </Link>
         <Link to="/join" className="text-body-strong" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Users size={16} /> เป็นนักเรียน? เข้าร่วมคลาสด้วยรหัสจากครู
         </Link>
