@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Plus, X, Copy, Check, FolderOpen } from 'lucide-react'
 import { adminFetch } from '../../utils/adminFetch'
 import { useClassStore } from '../../stores/classStore'
+import CourseSetSelect from '../checkin/CourseSetSelect'
+import { STATION_NAMES, courseSetById, defaultStationCodes } from '../../data/courseSets'
 
 // ฝั่งแอดมิน: สร้างคลาสใหม่ หรือเลือกคลาสเดิมมาทำงานต่อ — สร้างแล้วได้ 2 รหัส
 // (รหัสคลาสให้นักเรียน / รหัสผู้ช่วยให้คนช่วยสแกนเช็คชื่อ) mode: 'create' | 'pick'
@@ -17,6 +19,10 @@ export default function ClassGate({ mode: initialMode = 'create', onClose }) {
   const [jiaCertified, setJiaCertified] = useState(true)
   const [startsOn, setStartsOn] = useState('')
   const [seats, setSeats] = useState('')
+  // ชุดหลักสูตรตามอาชีพ/สถานที่ — ระบบใส่ฐานให้ตั้งแต่สร้างคลาส
+  const [courseSetId, setCourseSetId] = useState('')
+  const [withExam, setWithExam] = useState(false)
+  const course = courseSetById(courseSetId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [created, setCreated] = useState(null)
@@ -47,6 +53,7 @@ export default function ClassGate({ mode: initialMode = 'create', onClose }) {
         body: JSON.stringify({
           name: name.trim(), location: location.trim(), instructorName: instructorName.trim(),
           includesCpr, startsOn: includesCpr ? startsOn || null : null, seats: Number(seats) || null, jiaCertified,
+          courseSetId: courseSetId || null, withExam: !!courseSetId && withExam,
         }),
       })
       const data = await resp.json().catch(() => ({}))
@@ -91,7 +98,9 @@ export default function ClassGate({ mode: initialMode = 'create', onClose }) {
 
         {created ? (
           <>
-            <div className="text-caption" style={{ marginTop: 4 }}>{created.className}</div>
+            <div className="text-caption" style={{ marginTop: 4 }}>
+              {created.className}{created.stationCount > 0 && ` · ใส่ฐานให้แล้ว ${created.stationCount} ฐาน`}
+            </div>
             <div className="card" style={{ marginTop: 12, textAlign: 'center' }}>
               <div className="text-caption">รหัสคลาส — แจกให้นักเรียน</div>
               <div style={{ fontSize: 32, fontWeight: 800, letterSpacing: 6, color: 'var(--color-brand)' }}>{created.classCode}</div>
@@ -126,6 +135,27 @@ export default function ClassGate({ mode: initialMode = 'create', onClose }) {
           <>
             <label className="label" style={{ marginTop: 12 }}>ชื่อคลาส</label>
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="เช่น รุ่นที่ 7 / ต.ค. 69" maxLength={80} autoFocus />
+            <label className="label" htmlFor="class-course-set" style={{ marginTop: 10 }}>หลักสูตรตามอาชีพ/สถานที่ (ไม่บังคับ)</label>
+            <CourseSetSelect id="class-course-set" value={courseSetId} disabled={busy} onChange={setCourseSetId} placeholder="— ยังไม่ใส่ฐาน —" />
+            {course ? (
+              <>
+                <div className="text-caption" style={{ marginTop: 4 }}>
+                  ใส่ฐานให้อัตโนมัติ: {defaultStationCodes(course).map((c) => STATION_NAMES[c]).join(' · ')}
+                </div>
+                {course.note && <div className="callout" style={{ marginTop: 8 }}>{course.note}</div>}
+                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 10, cursor: 'pointer' }}>
+                  <input type="checkbox" checked={withExam} onChange={(e) => setWithExam(e.target.checked)} style={{ marginTop: 3 }} />
+                  <span>
+                    <span className="text-body-strong">เพิ่มฐานสอบปฏิบัติ (CPR + AED)</span>
+                    <span className="text-caption" style={{ display: 'block' }}>
+                      ต้องติ๊กถ้าจะออกใบประกาศภาคปฏิบัติ — ใบยังเป็นแบบเต็มหลักสูตร ไม่มีชื่อชุดหลักสูตร
+                    </span>
+                  </span>
+                </label>
+              </>
+            ) : (
+              <div className="text-caption" style={{ marginTop: 4 }}>เลือกแล้วระบบใส่ฐานฝึกให้เลย · ปรับทีหลังได้ที่แท็บปฏิบัติ</div>
+            )}
             <label className="label" style={{ marginTop: 10 }}>สถานที่ (ไม่บังคับ)</label>
             <input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="เช่น ห้องอบรม รพ.ตัวอย่าง" maxLength={120} />
             <label className="label" style={{ marginTop: 10 }}>ชื่อผู้สอน (พิมพ์บนใบประกาศภาคปฏิบัติ)</label>

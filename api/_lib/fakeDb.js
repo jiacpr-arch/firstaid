@@ -12,14 +12,15 @@ export function fakeDb(seed = {}, { uniqueCols = {} } = {}) {
     const run = () => {
       const match = (r) => st.filters.every(([c, v]) => r[c] === v)
       if (st.op === 'insert') {
+        const list = Array.isArray(st.payload) ? st.payload : [st.payload]
         for (const col of uniqueCols[name] || []) {
-          if (st.payload[col] != null && rows.some((r) => r[col] === st.payload[col])) {
+          if (list.some((p) => p[col] != null && rows.some((r) => r[col] === p[col]))) {
             return { data: null, error: { code: '23505', message: `duplicate ${col}` } }
           }
         }
-        const row = { id: `id-${nextId++}`, ...st.payload }
-        rows.push(row)
-        return { data: [row], error: null }
+        const added = list.map((p) => ({ id: `id-${nextId++}`, ...p }))
+        rows.push(...added)
+        return { data: added, error: null }
       }
       if (st.op === 'update') {
         for (const r of rows) if (match(r)) Object.assign(r, st.payload)

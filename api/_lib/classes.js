@@ -54,9 +54,10 @@ async function insertWithUniqueCode(admin, table, makeRow, select) {
   throw new Error(`could not generate a unique code for ${table}`)
 }
 
+// stations = [{ name, kind }] ฐานของชุดหลักสูตรที่เลือกตอนสร้างคลาส (src/data/courseSets.js) — ว่าง = ไม่ใส่ฐาน
 // jiaCertified = คลาสของ JIA / ผู้สอนที่ JIA รับรอง → ออกใบภาคปฏิบัติชื่อ JIA ได้ (api/_lib/issuePractical.js)
 export async function createClass(admin, {
-  name, location = null, instructorName = null, includesCpr = false, startsOn = null, seats = null, jiaCertified = true, now = new Date(),
+  name, location = null, instructorName = null, includesCpr = false, startsOn = null, seats = null, jiaCertified = true, stations = [], now = new Date(),
 }) {
   const instructorCode = generateInstructorCode()
 
@@ -90,6 +91,17 @@ export async function createClass(admin, {
     throw err
   }
 
+  if (stations.length) {
+    const { error: stErr } = await admin.from('session_stations').insert(
+      stations.map((s, i) => ({ session_id: session.id, name: s.name, kind: s.kind, sort_order: i })),
+    )
+    if (stErr) {
+      await admin.from('practical_sessions').delete().eq('id', session.id)
+      await admin.from('cohorts').delete().eq('id', cohort.id)
+      throw stErr
+    }
+  }
+
   let cprPromoCode = null
   if (includesCpr) {
     const promo = cprPromoRow({ classCode: cohort.code, className: cohort.name, startsOn, seats, now })
@@ -111,6 +123,7 @@ export async function createClass(admin, {
     className: cohort.name,
     classCode: cohort.code,
     instructorCode,
+    stationCount: stations.length,
     cprPromoCode,
   }
 }
