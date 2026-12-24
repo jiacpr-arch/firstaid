@@ -28,6 +28,7 @@ import { track } from '../utils/analytics';
 import {
   recordGrade, syncAwards, listWithEarned, readGrades, ACHIEVEMENTS,
 } from '../game/achievements';
+import { CLIP_SALES_LINE, visitorClip } from '../game/clipVisitor';
 import './firstAidGame.css';
 
 // บูธรู้ดี งานเด็กดี (ต.ค. 2569) — ปุ่มแอด LINE @roodee.me ท้ายเกม (ดู boothLineOa)
@@ -1161,6 +1162,23 @@ export default function FirstAidGame() {
                 onClick={() => track('game_booth_line_cta', { scenario_id: sc?.id, won: result?.won })}
               >
                 แอด LINE {boothLineOa} รับรางวัล →
+              </a>
+            </div>
+          )}
+          {/* มาจากคลิป LINE @jia1669 — ชวนคุยกับเซลล์ก่อน (ผู้เล่นทางอื่นไม่เห็นการ์ดนี้) */}
+          {visitorClip && (
+            <div className="cbs-learn-cta">
+              <div className="cbs-learn-cta-head">🏢 อยากจัดอบรม หรือหา AED ให้ที่ทำงาน?</div>
+              <div className="cbs-learn-cta-sub">
+                อบรมปฐมพยาบาล/CPR ฝึกกับหุ่นจริง และ AED ทั้งซื้อและเช่า — สอบถามราคาได้เลย
+              </div>
+              <a
+                className="cbs-btn-learn cbs-btn-line"
+                href={CLIP_SALES_LINE}
+                target="_blank" rel="noopener noreferrer"
+                onClick={() => track('game_line_cta', { scenario_id: sc?.id, won: result?.won, clip: visitorClip })}
+              >
+                💬 คุยกับเจ้าหน้าที่ / ขอใบเสนอราคา
               </a>
             </div>
           )}
