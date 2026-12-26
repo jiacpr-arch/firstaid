@@ -7,7 +7,7 @@ const AD_ACCOUNT = 'act_10153192786713173'
 const CAMPAIGN_ID = '52556567918797'
 const AD_LABELS = { 52556568346197: 'Ad A (4 นาที)', 52556568357197: 'Ad B (เรียนฟรี)' }
 const CAMPAIGN_START = '2026-06-11'
-const GRAPH = 'https://graph.facebook.com/v23.0'
+const GRAPH = 'https://graph.facebook.com/v27.0'
 
 const num = (v) => (v == null || v === '' ? 0 : Number(v))
 const baht = (v) => `฿${num(v).toFixed(2)}`
