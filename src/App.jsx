@@ -79,6 +79,7 @@ const AdminMedia = lazy(() => import('./pages/AdminMedia'))
 const AdminLessonMedia = lazy(() => import('./pages/AdminLessonMedia'))
 const AdminLessonVideos = lazy(() => import('./pages/AdminLessonVideos'))
 const AdminVouchers = lazy(() => import('./pages/AdminVouchers'))
+const AdminSlips = lazy(() => import('./pages/AdminSlips'))
 
 const AdminFallback = () => (
   <div className="page-container py-12 text-center text-caption">กำลังโหลด admin…</div>
@@ -304,6 +305,9 @@ export default function App() {
         } />
         <Route path="/admin/vouchers" element={
           <Suspense fallback={<AdminFallback />}><RequireAdmin><AdminVouchers /></RequireAdmin></Suspense>
+        } />
+        <Route path="/admin/slips" element={
+          <Suspense fallback={<AdminFallback />}><RequireAdmin><AdminSlips /></RequireAdmin></Suspense>
         } />
 
         <Route path="*" element={<NotFound />} />

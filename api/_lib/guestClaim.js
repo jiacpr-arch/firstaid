@@ -1,5 +1,13 @@
 import { guestClaimItem, SESSION_ID_RE } from './stripeCheckout.js'
 import { createPurchaseReceipt } from './purchaseReceipt.js'
+import { claimBySlip } from './promptpaySlip.js'
+
+// ฟังก์ชันสลิปพร้อมเพย์ใน Postgres (supabase/firstaid-promptpay-slips.sql)
+export const slipDb = (admin) => async (action, p) => {
+  const { data, error } = await admin.rpc('firstaid_promptpay_slip', { p_action: action, p })
+  if (error) throw new Error(error.message)
+  return data
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -31,10 +39,21 @@ export async function claimGuestPurchase({ admin, auth, sessionId, learnerCandid
   if (session?.id !== sessionId) return { status: 404, body: { error: 'no_claim' }, clear: true }
   const item = guestClaimItem(session)
   if (!item) return { status: 404, body: { error: 'no_claim' }, clear: true }
-  if (session.payment_status !== 'paid') return { status: 200, body: { status: 'pending', chapter: item.chapter } }
+  // ยอดยังไม่ยืนยัน: เปิดได้ถ้าผู้ซื้อส่งสลิปพร้อมเพย์ที่เลขตรงกับ checkout นี้แล้ว (api/checkout/slip.js)
+  const paid = session.payment_status === 'paid'
+  const pending = { status: 200, body: { status: 'pending', chapter: item.chapter } }
+  if (!paid && (await claimBySlip(slipDb(admin), sessionId)).status !== 'ok') return pending
 
   const learnerId = await resolvePurchaseLearner(admin, auth, learnerCandidate, 'checkout claim')
   if (!learnerId) return { status: 409, body: { error: 'account_not_linked' } }
+
+  if (!paid) {
+    const slip = await claimBySlip(slipDb(admin), sessionId, learnerId)
+    if (slip.status === 'ok') return { status: 200, body: { status: 'paid', chapter: item.chapter, slip: true }, clear: true }
+    if (slip.status === 'claimed') return { status: 409, body: { error: 'claimed' }, clear: true }
+    if (slip.status === 'busy') return { status: 409, body: { error: 'busy' } } // มีสลิปก่อนหน้าที่ยังไม่ยืนยัน — เก็บ cookie ไว้
+    return pending
+  }
 
   const orderRef = `stripe:${session.id}`
   const { data: owners, error: ownErr } = await admin

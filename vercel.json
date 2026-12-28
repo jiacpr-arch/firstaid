@@ -22,6 +22,7 @@
   ],
   "crons": [
     { "path": "/api/ad-report", "schedule": "0 1 * * *" },
-    { "path": "/api/nurture/run", "schedule": "0 3 * * *" }
+    { "path": "/api/nurture/run", "schedule": "0 3 * * *" },
+    { "path": "/api/checkout/slip-followup", "schedule": "*/15 * * * *" }
   ]
 }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Users, Calendar, Award, Image, Film, Clapperboard, Ticket, LogOut, GraduationCap, BookOpen } from 'lucide-react'
+import { Users, Calendar, Award, Image, Film, Clapperboard, Ticket, ReceiptText, LogOut, GraduationCap, BookOpen } from 'lucide-react'
 import { supabase, isSupabaseConfigured } from '../config/supabaseClient'
 import { OPEN_ADMIN } from '../config/adminAccess'
 
@@ -26,6 +26,7 @@ const GROUPS = [
     title: 'ขาย & ใบประกาศ',
     items: [
       { to: '/admin/vouchers', label: 'โค้ดปลดล็อกบทเรียน', desc: 'สร้าง/ดูโค้ดขายเรียนออนไลน์รายหมวด (รวมหมวด 5 CPR & AED)', icon: Ticket, color: '#0891B2' },
+      { to: '/admin/slips', label: 'สลิปพร้อมเพย์', desc: 'ลูกค้าโอนแล้วแต่ยอดยังไม่ยืนยัน — ดูรูปสลิป ปิดเรื่อง หรือเอาสิทธิ์คืน', icon: ReceiptText, color: '#0F766E' },
       { to: '/admin/certificates', label: 'ใบประกาศ', desc: 'ออกจากระบบกลาง JIA — ค้นหา / แก้ชื่อ / เพิกถอน / ดาวน์โหลด CSV', icon: Award, color: '#D97706' },
     ],
   },

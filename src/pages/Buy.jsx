@@ -19,6 +19,7 @@ import { openPurchaseReceipt } from '../utils/purchaseReceipt'
 import { track } from '../utils/analytics'
 import Seo from '../components/Seo'
 import AccountCard from '../components/AccountCard'
+import PromptPaySlipForm from '../components/PromptPaySlipForm'
 
 // หน้าซื้อคอร์สออนไลน์ (/buy) — ราคาทั้งหมดในหน้าเดียว กดแล้วไปจ่าย Stripe (บัตร / PromptPay) ปลดล็อกทันที
 // กลับจาก Stripe: /buy?session_id=cs_… → ยืนยันกับเซิร์ฟเวอร์แล้วโชว์ "ชำระเงินสำเร็จ"
@@ -157,6 +158,16 @@ export default function Buy() {
     return () => { stop = true }
   }, [returnedFromStripe])
 
+  // ส่งสลิปพร้อมเพย์แล้วเลขตรง: บัญชีที่ล็อกอิน = เปิดแล้ว · guest = ผูกด้วยทางเดียวกับการซื้อแบบ guest
+  const onSlip = async (status) => {
+    if (status === 'opened') await refreshEntitlements(session)
+    if (status !== 'login') return
+    writeGuestPaid('slip')
+    setError('')
+    setGuestPaid('slip')
+    if (sessionId) setParams({}, { replace: true })
+  }
+
   // จ่ายแบบ guest แล้ว + ล็อกอินแล้ว → ผูกการซื้อกับบัญชีนี้อัตโนมัติ (PromptPay อาจยัง pending สักครู่ ลองซ้ำ)
   useEffect(() => {
     if (guestPaid == null || authLoading || !session || guestParam != null) return
@@ -177,6 +188,11 @@ export default function Buy() {
         }
         if (r.error === 'claimed') return done('การชำระเงินนี้ผูกกับบัญชี JIA อื่นแล้ว — เข้าสู่ระบบด้วยบัญชีที่ใช้ครั้งแรก หรือทักทีมงานทาง LINE')
         if (r.error === 'no_claim') return done('ไม่พบการชำระเงินบนเบราว์เซอร์นี้ — ถ้าตัดเงินแล้ว ทักทีมงานทาง LINE พร้อมเบอร์โทรที่ใช้ตอนซื้อ')
+        if (r.error === 'busy') { // จำไว้ในเครื่องต่อ: สลิปก่อนหน้าตรวจเสร็จแล้วค่อยเปิดหน้านี้ใหม่
+          setGuestPaid(null)
+          setError('ได้รับสลิปแล้ว ทีมงานกำลังตรวจสลิปก่อนหน้าของคุณ แล้วจะเปิดรายการนี้ให้ ไม่ต้องโอนซ้ำ — สอบถามทาง LINE')
+          return
+        }
         if (r.error === 'account_not_linked') {
           setClaimPending(false)
           setError('บัญชีที่เข้าสู่ระบบอยู่ยังผูกการซื้อไม่ได้ — ออกจากระบบ แล้วเข้าใหม่ด้วย LINE')
@@ -229,9 +245,9 @@ export default function Buy() {
         {seo}
         <div className="card" style={{ textAlign: 'center', padding: 28, marginTop: 8 }} data-testid="buy-paid">
           <CheckCircle2 size={48} color="#347053" style={{ margin: '0 auto' }} />
-          <div className="text-title" style={{ marginTop: 12 }}>ชำระเงินสำเร็จ ปลดล็อกแล้ว!</div>
+          <div className="text-title" style={{ marginTop: 12 }}>{result.slip ? 'ได้รับสลิปแล้ว' : 'ชำระเงินสำเร็จ'} ปลดล็อกแล้ว!</div>
           <div className="text-body" style={{ marginTop: 8 }}>
-            {itemLabel(result.chapter)} — เรียนได้ทันที ล็อกอินเครื่องไหนก็เรียนต่อได้
+            {itemLabel(result.chapter)} — เรียนได้ทันที ล็อกอินเครื่องไหนก็เรียนต่อได้{result.slip ? ' ไม่ต้องโอนซ้ำ' : ''}
           </div>
           <Link to={result.chapter === CPR_CHAPTER ? '/cpr' : '/learn'} className="btn btn-primary btn-block" style={{ marginTop: 16 }}>
             เริ่มเรียนเลย
@@ -248,16 +264,16 @@ export default function Buy() {
         {isGuest ? (
           <div className="card" style={{ textAlign: 'center', padding: 28, marginTop: 8 }} data-testid="buy-guest-paid">
             <CheckCircle2 size={48} color="#347053" style={{ margin: '0 auto' }} />
-            <div className="text-title" style={{ marginTop: 12 }}>ชำระเงินสำเร็จ — เข้าสู่ระบบเพื่อเริ่มเรียน</div>
+            <div className="text-title" style={{ marginTop: 12 }}>{guestPaid === 'slip' ? 'ได้รับสลิปแล้ว' : 'ชำระเงินสำเร็จ'} — เข้าสู่ระบบเพื่อเริ่มเรียน</div>
             <div className="text-body" style={{ marginTop: 8 }}>
-              {itemLabel(guestPaid)} — เข้าสู่ระบบบัญชี JIA (LINE) แล้วระบบจะปลดล็อกให้บัญชีนั้นทันที
+              {guestPaid === 'slip' ? 'ไม่ต้องโอนซ้ำ' : itemLabel(guestPaid)} — เข้าสู่ระบบบัญชี JIA (LINE) แล้วระบบจะปลดล็อกให้บัญชีนั้นทันที
             </div>
             <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 16 }}
               onClick={() => startHubLogin(learner?.id, '/buy', { line: isLineLoginConfigured })}>
               <LogIn size={16} /> เข้าสู่ระบบเพื่อเริ่มเรียน
             </button>
             <div className="text-caption" style={{ marginTop: 12 }}>
-              ใบเสร็จส่งทางอีเมลจาก Stripe · เข้าสู่ระบบบนเครื่องนี้ ถ้าเข้าเรียนไม่ได้ ทักทีมงานทาง LINE พร้อมเบอร์โทรที่ใช้ตอนซื้อ
+              {guestPaid === 'slip' ? '' : 'ใบเสร็จส่งทางอีเมลจาก Stripe · '}เข้าสู่ระบบบนเครื่องนี้ ถ้าเข้าเรียนไม่ได้ ทักทีมงานทาง LINE พร้อมเบอร์โทรที่ใช้ตอนซื้อ
             </div>
           </div>
         ) : (
@@ -314,6 +330,7 @@ export default function Buy() {
               <div className="text-caption" style={{ marginTop: 8 }}>
                 {result?.status === 'pending' ? 'ถ้าจ่ายด้วย PromptPay อาจใช้เวลาสักครู่ ไม่ต้องปิดหน้านี้' : 'รอสักครู่'}
               </div>
+              {result?.status === 'pending' && <PromptPaySlipForm onStatus={onSlip} />}
               <Link to="/learn" className="text-caption" style={{ display: 'block', marginTop: 16 }}>ไปหน้าบทเรียน</Link>
             </>
           )}
@@ -439,6 +456,8 @@ export default function Buy() {
           ใบเสร็จส่งทางอีเมลจาก Stripe · จ่ายเสร็จแล้วเข้าสู่ระบบด้วย LINE (ครั้งเดียว) เพื่อผูกสิทธิ์กับบัญชีของคุณ
         </div>
       )}
+
+      {!lineOnly && !authLoading && <PromptPaySlipForm guest={isGuest} onStatus={onSlip} />}
 
       <div className="card" style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <Link to="/redeem" className="text-body-strong" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

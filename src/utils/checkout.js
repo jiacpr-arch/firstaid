@@ -59,7 +59,8 @@ export async function confirmCheckout(sessionId) {
 }
 
 // ---- จ่ายก่อน ล็อกอินทีหลัง ----
-// เครื่องนี้จ่ายแบบ guest แล้วแต่ยังไม่ได้ผูกบัญชี (เก็บแค่เลขหมวด ไม่มี session id / ชื่อ / เบอร์)
+// เครื่องนี้จ่ายแบบ guest แล้วแต่ยังไม่ได้ผูกบัญชี (เก็บแค่เลขหมวด หรือ 'slip' ไม่มี session id / ชื่อ / เบอร์)
+// 'slip' = ส่งสลิปพร้อมเพย์ที่เลขตรงแล้ว — ผูกบัญชีหลังล็อกอินเหมือนกัน แต่ข้อความบนการ์ดต่างกัน
 // session id อยู่ใน cookie HttpOnly ที่ /api/checkout/claim เท่านั้นที่อ่านได้
 export const GUEST_PAID_KEY = 'firstaid_guest_paid_v1'
 
@@ -67,6 +68,7 @@ export function readGuestPaid() {
   try {
     const raw = localStorage.getItem(GUEST_PAID_KEY)
     if (raw == null) return null
+    if (raw === 'slip') return raw
     const ch = Number(raw)
     return Number.isInteger(ch) && ch >= 0 ? ch : null
   } catch { return null }
@@ -80,7 +82,8 @@ export function writeGuestPaid(chapter) {
 }
 
 // ล็อกอินแล้ว → ผูกการซื้อ guest ของเบราว์เซอร์นี้กับบัญชี
-// → { status: 'paid' | 'pending', chapter, receipt? } | { error: 'login_required' | 'no_claim' | 'claimed' | 'account_not_linked' | 'failed' }
+// → { status: 'paid' | 'pending', chapter, receipt?, slip? } | { error: 'login_required' | 'no_claim' | 'claimed' | 'busy' | 'account_not_linked' | 'failed' }
+// slip = เปิดจากสลิปพร้อมเพย์ (ยอดยังไม่ยืนยัน) · busy = บัญชีนี้มีสลิปก่อนหน้าที่ยังตรวจไม่เสร็จ
 export async function claimGuestCheckout() {
   try {
     const headers = await authHeader()
@@ -92,10 +95,29 @@ export async function claimGuestCheckout() {
     })
     const data = await res.json().catch(() => ({}))
     if (res.ok && (data.status === 'paid' || data.status === 'pending')) return data
-    if (['login_required', 'no_claim', 'claimed', 'account_not_linked'].includes(data.error)) return { error: data.error }
+    if (['login_required', 'no_claim', 'claimed', 'busy', 'account_not_linked'].includes(data.error)) return { error: data.error }
     return { error: 'failed' }
   } catch {
     return { error: 'failed' }
+  }
+}
+
+// โอนพร้อมเพย์แล้วแต่ยังไม่ปลดล็อก: ส่งสลิป + เลขอ้างอิง (ไม่ส่งเข้า analytics)
+// → { status: 'opened' ปลดล็อกแล้ว | 'login' ปลดล็อกเมื่อล็อกอิน (ซื้อแบบ guest) | 'review' ทีมงานกำลังตรวจ } | { error }
+export async function sendPaymentSlip({ reference, image, phone }) {
+  try {
+    const headers = await authHeader()
+    const res = await fetch('/api/checkout/slip', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify({ reference, image, phone }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (res.ok && ['opened', 'login', 'review'].includes(data.status)) return { status: data.status }
+    return { error: res.status === 429 ? 'rate_limited' : data.error || 'failed' }
+  } catch {
+    return { error: 'network' }
   }
 }
 
