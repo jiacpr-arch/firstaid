@@ -1,0 +1,5 @@
+import { createSlipHandler } from '../_lib/promptpaySlipHandlers.js'
+
+export const config = { maxDuration: 60 }
+
+export default createSlipHandler()

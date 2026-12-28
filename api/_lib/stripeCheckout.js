@@ -134,8 +134,12 @@ export function verifyStripeSignature(rawBody, header, secret, { toleranceSec = 
 
 // session จาก Stripe ที่จ่ายเสร็จแล้ว → { learnerId, chapter } หรือ null (ยังไม่จ่าย/ไม่ใช่ของแอปนี้/ยอดไม่ตรง)
 export function paidGrant(session) {
-  if (!session || session.payment_status !== 'paid') return null
-  const md = session.metadata || {}
+  return session?.payment_status === 'paid' ? accountItem(session) : null
+}
+
+// เหมือน paidGrant แต่ไม่ดูว่าจ่ายหรือยัง (สลิปพร้อมเพย์ใช้หารายการที่ยังไม่ยืนยันยอด)
+export function accountItem(session) {
+  const md = session?.metadata || {}
   if (md.app !== 'firstaid' || !md.learner_id) return null
   const item = checkoutItem(md.chapter)
   if (!item) return null
@@ -191,7 +195,7 @@ export function guestReturn(query = {}) {
   const valid = SESSION_ID_RE.test(id)
   return {
     location: `/buy?guest_paid=${chapter}`,
-    cookie: valid ? `${CLAIM_COOKIE}=${id}; Path=${CLAIM_PATH}; Max-Age=${CLAIM_MAX_AGE_S}; HttpOnly; Secure; SameSite=Lax` : null,
+    cookie: valid ? claimCookie(id) : null,
     receiptCookie: valid ? `${RECEIPT_COOKIE}=${id}; Path=${RECEIPT_COOKIE_PATH}; Max-Age=${RECEIPT_COOKIE_MAX_AGE_S}; HttpOnly; Secure; SameSite=Lax` : null,
   }
 }
@@ -203,6 +207,7 @@ export const RECEIPT_COOKIE_PATH = '/api/checkout/guest-receipt'
 const RECEIPT_COOKIE_MAX_AGE_S = 15 * 60
 export const clearReceiptCookie = () => `${RECEIPT_COOKIE}=; Path=${RECEIPT_COOKIE_PATH}; Max-Age=0; HttpOnly; Secure; SameSite=Lax`
 
+export const claimCookie = (id) => `${CLAIM_COOKIE}=${id}; Path=${CLAIM_PATH}; Max-Age=${CLAIM_MAX_AGE_S}; HttpOnly; Secure; SameSite=Lax`
 export const clearClaimCookie = () => `${CLAIM_COOKIE}=; Path=${CLAIM_PATH}; Max-Age=0; HttpOnly; Secure; SameSite=Lax`
 
 export function readCookie(header, name) {
