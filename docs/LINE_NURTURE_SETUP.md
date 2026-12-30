@@ -8,13 +8,14 @@
 - **`api/nurture/run.js`** — cron รันทุกวัน (10:00 น. ไทย / 03:00 UTC) เช็ค progress ของผู้เรียน
   แต่ละคนแล้วส่งข้อความ 1 แบบ ตามลำดับความสำคัญ:
   1. `completed` — สอบ Post-test ผ่าน → ฉลอง + ชวนคลาส practical
-  2. `almost_done` — เรียนเหลือ ≤2 บท แต่ยังไม่สอบ → "เหลืออีก N บท รับใบเซอร์"
-  3. `buy_nudge` — เรียนหมวดฟรีครบแล้ว ≥1 วัน ยังไม่ซื้อ และไม่ได้อยู่ในคลาส → ชวนปลดล็อกทั้งคอร์ส
+  2. `buy_nudge` — เรียนหมวดฟรีครบแล้ว ≥1 วัน ยังไม่ซื้อ และไม่ได้อยู่ในคลาส → ชวนปลดล็อกทั้งคอร์ส
      (ครั้งเดียวต่อคน; ต้องรัน `supabase/nurture-buy-nudge.sql` ก่อน ไม่งั้นแคมเปญนี้จะไม่ส่ง)
-  4. `abandoned` — ไม่ได้เรียนมา ≥3 วัน (ยังไม่จบ) → "กลับมาเรียนต่อ"
 
   > ถ้า log ขึ้น `LINE push failed 400 {"message":"Failed to send messages"}` ทุกคน = `LINE_CHANNEL_ACCESS_TOKEN`
   > เป็นของ OA คนละ provider กับ LINE Login channel ที่ผู้เรียนใช้ล็อกอิน (ผ่าน class.jiacpr.com) — userId ไม่ตรงกัน
+- **`api/_lib/learningReminder.js`** — เตือนเรียนค้าง (แทน `almost_done`/`abandoned` เดิม): cron เดียวกันส่งรายชื่อคนที่หยุดเรียน 2–10 วันให้ Hub
+  แล้ว Hub ส่งทาง **@jiatrainer** เวลา 10:30 น. (วันที่ 2–4 หนึ่งครั้ง, วันที่ 5–9 อีกหนึ่งครั้ง) — ไม่ใช้ `LINE_CHANNEL_ACCESS_TOKEN` ของเว็บนี้
+  ข้อความ/สวิตช์อยู่ใน `jia-learning-hub` (`20270718100000_learning_reminders.sql`, `supabase/functions/learning-reminder/`)
 - **`api/line/webhook.js`** — รับข้อความจากผู้ใช้ใน LINE: พิมพ์ "หยุด" = เลิกรับ, "เริ่ม" = รับต่อ
 - **`api/_lib/lineMessage.js`** — ฟังก์ชัน push/reply ผ่าน Messaging API
 
@@ -60,8 +61,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://firstaid.morroo.com/api/nur
 
 ## ปรับแต่ง (ใน `api/nurture/run.js`)
 
-- `TOTAL_LESSONS` — ต้อง sync กับจำนวนบทใน `src/courses/firstaid/lessons.js` (ปัจจุบัน 24)
-- `ABANDONED_AFTER_DAYS` (3) / `ABANDONED_COOLDOWN_DAYS` (7) / `MAX_PER_RUN` (200)
+- `MAX_PER_RUN` (200)
 
 ## PDPA
 

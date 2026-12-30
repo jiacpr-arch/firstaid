@@ -1,5 +1,6 @@
-// Daily LINE nurture cron — pushes one re-engagement message per learner based
-// on their progress. Triggered by Vercel cron (see vercel.json) and gated by
+// Daily LINE nurture cron — class reminders, the 'completed' and 'buy_nudge' messages, and the daily
+// report of stalled learners to the Hub, which sends those reminders itself (api/_lib/learningReminder.js).
+// Triggered by Vercel cron (see vercel.json) and gated by
 // CRON_SECRET. Reuses pushLineMessage (Messaging API) + the service-role
 // Supabase client.
 //
@@ -13,40 +14,23 @@
 // into line_identities.nurture_opted_out, which we filter on here.
 import { getSupabaseAdmin } from '../_lib/supabaseAdmin.js'
 import { pushLineMessage } from '../_lib/lineMessage.js'
-import { TOTAL_LESSONS } from '../../src/courses/firstaid/lessons.js'
 import { runScheduledClassReminders } from '../_lib/classReminder.js'
+import { reportStalledLearners } from '../_lib/learningReminder.js'
 import { BUY_NUDGE, buyNudgeEligible, buyNudgeMessage } from '../_lib/nurtureBuyNudge.js'
 
-// TOTAL_LESSONS is imported from the course content so it can never drift.
-const ALMOST_DONE_AT = TOTAL_LESSONS - 2 // อ่านครบเท่านี้ขึ้นไป = ใกล้จบ
-const ABANDONED_AFTER_DAYS = 3
-const ABANDONED_COOLDOWN_DAYS = 7
 const MAX_PER_RUN = 200 // กัน rate limit + runaway
 
 const APP_URL = process.env.VITE_PUBLIC_BASE_URL || 'https://firstaid.morroo.com'
 const FOOTER = '\n\n— พิมพ์ "หยุด" หากไม่ต้องการรับข้อความแบบนี้'
 
-function messageFor(campaign, { lessonsRead }) {
+function messageFor(campaign) {
   if (campaign === BUY_NUDGE) return buyNudgeMessage(APP_URL) + FOOTER
-  if (campaign === 'completed') {
-    return (
-      '🎉 ยินดีด้วย! คุณเรียนจบหลักสูตรปฐมพยาบาลออนไลน์แล้ว 🙌\n\n' +
-      'ทฤษฎีแน่นแล้ว — ก้าวต่อไปคือ "ลงมือจริง" มาฝึกกดหน้าอก + ใช้ AED กับหุ่นจริง ' +
-      'ในคลาส practical กับครู Jia เพื่อให้ช่วยคนได้จริงตอนฉุกเฉิน\n\n' +
-      `สนใจรอบอบรม ทักแชทนี้ได้เลย 👉 ${APP_URL}/certificate` + FOOTER
-    )
-  }
-  if (campaign === 'almost_done') {
-    const remain = Math.max(1, TOTAL_LESSONS - lessonsRead)
-    return (
-      `🎓 อีกนิดเดียว! เหลืออีกแค่ ${remain} บท ก็ทำ Post-test รับใบประกาศได้แล้ว\n\n` +
-      `มาเรียนต่อให้จบกันนะ 👉 ${APP_URL}/learn` + FOOTER
-    )
-  }
-  // abandoned
+  // completed
   return (
-    `📚 เรียนค้างไว้นะ (เรียนไปแล้ว ${lessonsRead} บท) กลับมาเรียนต่อกัน อีกนิดก็จบแล้ว 💪\n\n` +
-    `เรียนต่อเลย 👉 ${APP_URL}/learn` + FOOTER
+    '🎉 ยินดีด้วย! คุณเรียนจบหลักสูตรปฐมพยาบาลออนไลน์แล้ว 🙌\n\n' +
+    'ทฤษฎีแน่นแล้ว — ก้าวต่อไปคือ "ลงมือจริง" มาฝึกกดหน้าอก + ใช้ AED กับหุ่นจริง ' +
+    'ในคลาส practical กับครู Jia เพื่อให้ช่วยคนได้จริงตอนฉุกเฉิน\n\n' +
+    `สนใจรอบอบรม ทักแชทนี้ได้เลย 👉 ${APP_URL}/certificate` + FOOTER
   )
 }
 
@@ -74,6 +58,15 @@ export default async function handler(req, res) {
     classReminders = { error: err.message || String(err) }
   }
 
+  // 0.5) เรียนค้าง: ส่งรายชื่อให้ Hub ส่งทาง @jiatrainer — แยกจากส่วนอื่น พังก็ไม่ทำให้ nurture หยุด
+  let learningReminders
+  try {
+    learningReminders = await reportStalledLearners(admin)
+  } catch (err) {
+    console.error('learning reminders failed', err)
+    learningReminders = { error: err.message || String(err) }
+  }
+
   // 1) ผู้เรียนที่ล็อกอิน LINE และยังไม่ opt-out — ตารางมาจาก PR #29
   const { data: identities, error: idErr } = await admin
     .from('line_identities')
@@ -81,9 +74,9 @@ export default async function handler(req, res) {
     .or('nurture_opted_out.is.null,nurture_opted_out.eq.false')
   if (idErr) {
     // ตารางยังไม่มี (PR #29 ยังไม่ merge) หรือ query พัง — ข้ามอย่างนิ่ม
-    return res.status(200).json({ ok: true, classReminders, skipped: true, reason: idErr.message })
+    return res.status(200).json({ ok: true, classReminders, learningReminders, skipped: true, reason: idErr.message })
   }
-  if (!identities?.length) return res.status(200).json({ ok: true, classReminders, sent: 0, reason: 'no recipients' })
+  if (!identities?.length) return res.status(200).json({ ok: true, classReminders, learningReminders, sent: 0, reason: 'no recipients' })
 
   const learnerIds = [...new Set(identities.map((r) => r.learner_id).filter(Boolean))]
 
@@ -116,39 +109,27 @@ export default async function handler(req, res) {
   for (const r of logs || []) ensure(r.learner_id).logs.push(r)
 
   const now = Date.now()
-  const daysAgo = (d) => now - d * 24 * 60 * 60 * 1000
   const sentCampaign = (e, c) => e.logs.some((l) => l.campaign === c)
-  const sentCampaignSince = (e, c, ts) =>
-    e.logs.some((l) => l.campaign === c && new Date(l.sent_at).getTime() >= ts)
 
-  // 3) เลือก campaign เดียวต่อคน (ลำดับความสำคัญ completed > almost_done > buy_nudge > abandoned)
+  // 3) เลือก campaign เดียวต่อคน (completed > buy_nudge)
   const toSend = []
   for (const { line_user_id, learner_id } of identities) {
     if (!line_user_id || !learner_id) continue
     const e = byLearner.get(learner_id)
     if (!e) continue
-    const lessonsRead = e.lessons.size
-    if (lessonsRead === 0) continue
+    if (e.lessons.size === 0) continue
 
     let campaign = null
     if (e.postPassed) {
       if (!sentCampaign(e, 'completed')) campaign = 'completed'
-    } else if (lessonsRead >= ALMOST_DONE_AT) {
-      if (!sentCampaign(e, 'almost_done')) campaign = 'almost_done'
     } else if (canNudge && buyNudgeEligible({
       lessonsRead: e.lessons, lastReadAt: e.lastReadAt, now,
       purchased: paidIds.has(learner_id), enrolled: enrolledIds.has(learner_id),
       alreadySent: sentCampaign(e, BUY_NUDGE),
     })) {
       campaign = BUY_NUDGE
-    } else if (
-      e.lastReadAt &&
-      new Date(e.lastReadAt).getTime() <= daysAgo(ABANDONED_AFTER_DAYS) &&
-      !sentCampaignSince(e, 'abandoned', daysAgo(ABANDONED_COOLDOWN_DAYS))
-    ) {
-      campaign = 'abandoned'
     }
-    if (campaign) toSend.push({ line_user_id, learner_id, campaign, lessonsRead })
+    if (campaign) toSend.push({ line_user_id, learner_id, campaign })
     if (toSend.length >= MAX_PER_RUN) break
   }
 
@@ -164,12 +145,12 @@ export default async function handler(req, res) {
         .select('id')
         .single()
       if (error || !row) continue
-      const pushed = await pushLineMessage(item.line_user_id, messageFor(item.campaign, item))
+      const pushed = await pushLineMessage(item.line_user_id, messageFor(item.campaign))
       if (pushed.ok) sent += 1
       else await admin.from('line_nurture_log').delete().eq('id', row.id).then(() => {}, () => {})
       continue
     }
-    const result = await pushLineMessage(item.line_user_id, messageFor(item.campaign, item))
+    const result = await pushLineMessage(item.line_user_id, messageFor(item.campaign))
     if (result.ok) {
       sent += 1
       await admin
@@ -179,5 +160,5 @@ export default async function handler(req, res) {
     }
   }
 
-  return res.status(200).json({ ok: true, classReminders, candidates: toSend.length, sent })
+  return res.status(200).json({ ok: true, classReminders, learningReminders, candidates: toSend.length, sent })
 }
