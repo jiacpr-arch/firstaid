@@ -16,6 +16,8 @@
 - **`api/_lib/learningReminder.js`** — เตือนเรียนค้าง (แทน `almost_done`/`abandoned` เดิม): cron เดียวกันส่งรายชื่อคนที่หยุดเรียน 2–10 วันให้ Hub
   แล้ว Hub ส่งทาง **@jiatrainer** เวลา 10:30 น. (วันที่ 2–4 หนึ่งครั้ง, วันที่ 5–9 อีกหนึ่งครั้ง) — ไม่ใช้ `LINE_CHANNEL_ACCESS_TOKEN` ของเว็บนี้
   ข้อความ/สวิตช์อยู่ใน `jia-learning-hub` (`20270718100000_learning_reminders.sql`, `supabase/functions/learning-reminder/`)
+- **`api/_lib/classReminder.js`** — เตือนก่อนวันอบรม 3 วัน/1 วัน และปุ่มของผู้สอน: ส่งทาง **@jiatrainer** ผ่าน Hub (`api/_lib/hubLine.js`) เช่นกัน
+  ต้องมีตาราง `class_reminder_log` (`supabase/class-reminders.sql`) และสวิตช์ `CLASS_REMINDERS` ของ Hub เปิดอยู่
 - **`api/line/webhook.js`** — รับข้อความจากผู้ใช้ใน LINE: พิมพ์ "หยุด" = เลิกรับ, "เริ่ม" = รับต่อ
 - **`api/_lib/lineMessage.js`** — ฟังก์ชัน push/reply ผ่าน Messaging API
 

@@ -59,7 +59,9 @@ test('blended class: first aid done but CPR not → in-app /cpr link (no other s
   assert.match(text, /https:\/\/x\/cpr/)
   assert.doesNotMatch(text, /cpr\.morroo\.com/)
   assert.doesNotMatch(text, /https:\/\/x\/learn/)
-  assert.match(text, /พิมพ์ "หยุด"/)
+  // @jiatrainer ไม่ได้รับคำว่า "หยุด" จึงห้ามสัญญาไว้ในข้อความ
+  assert.doesNotMatch(text, /หยุด/)
+  assert.match(text, /JIA TRAINER CENTER/)
 })
 
 test('indexIdentities ignores incomplete rows', () => {
