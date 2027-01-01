@@ -5,14 +5,12 @@
 
 ## ภาพรวม
 
-- **`api/nurture/run.js`** — cron รันทุกวัน (10:00 น. ไทย / 03:00 UTC) เช็ค progress ของผู้เรียน
-  แต่ละคนแล้วส่งข้อความ 1 แบบ ตามลำดับความสำคัญ:
-  1. `completed` — สอบ Post-test ผ่าน → ฉลอง + ชวนคลาส practical
-  2. `buy_nudge` — เรียนหมวดฟรีครบแล้ว ≥1 วัน ยังไม่ซื้อ และไม่ได้อยู่ในคลาส → ชวนปลดล็อกทั้งคอร์ส
-     (ครั้งเดียวต่อคน; ต้องรัน `supabase/nurture-buy-nudge.sql` ก่อน ไม่งั้นแคมเปญนี้จะไม่ส่ง)
+- **`api/nurture/run.js`** — cron รันทุกวัน (10:00 น. ไทย / 03:00 UTC) ทุกข้อความส่งทาง **@jiatrainer** ผ่าน Hub (`api/_lib/hubLine.js`)
+- **`api/_lib/nurture.js`** — ข้อความหลังเรียน ครั้งเดียวต่อคนต่อแบบ:
+  1. `completed` — สอบ Post-test ผ่านครั้งแรกไม่เกิน 3 วัน → แสดงความยินดี (ชวนคลาสปฏิบัติเฉพาะคนที่ไม่ได้อยู่ในคลาส)
+  2. `buy_nudge` — เรียนหมวดฟรีครบแล้ว 1–7 วัน ยังไม่ซื้อ และไม่ได้อยู่ในคลาส → ชวนปลดล็อกทั้งคอร์ส
 
-  > ถ้า log ขึ้น `LINE push failed 400 {"message":"Failed to send messages"}` ทุกคน = `LINE_CHANNEL_ACCESS_TOKEN`
-  > เป็นของ OA คนละ provider กับ LINE Login channel ที่ผู้เรียนใช้ล็อกอิน (ผ่าน class.jiacpr.com) — userId ไม่ตรงกัน
+  > หยุดส่ง: ปิดสวิตช์ `CLASS_REMINDERS` ของ Hub (หยุดเตือนก่อนวันอบรมด้วย)
 - **`api/_lib/learningReminder.js`** — เตือนเรียนค้าง (แทน `almost_done`/`abandoned` เดิม): cron เดียวกันส่งรายชื่อคนที่หยุดเรียน 2–10 วันให้ Hub
   แล้ว Hub ส่งทาง **@jiatrainer** เวลา 10:30 น. (วันที่ 2–4 หนึ่งครั้ง, วันที่ 5–9 อีกหนึ่งครั้ง) — ไม่ใช้ `LINE_CHANNEL_ACCESS_TOKEN` ของเว็บนี้
   ข้อความ/สวิตช์อยู่ใน `jia-learning-hub` (`20270718100000_learning_reminders.sql`, `supabase/functions/learning-reminder/`)
@@ -55,17 +53,16 @@
 ```bash
 # ยิง cron ด้วยมือ (ต้องมี CRON_SECRET ตรงกัน)
 curl -H "Authorization: Bearer $CRON_SECRET" https://firstaid.morroo.com/api/nurture/run
-# → {"ok":true,"candidates":N,"sent":M}
+# → {"ok":true,"classReminders":[...],"learningReminders":{...},"nurture":{"candidates":N,"sent":M,...}}
 ```
 
 - มีแถวใหม่ใน `line_nurture_log` หลังส่งสำเร็จ; เรียกซ้ำในวันเดียวกัน **ไม่ส่งซ้ำ**
-- ทดสอบ opt-out: พิมพ์ "หยุด" ในแชต OA → `line_identities.nurture_opted_out = true` → รอบถัดไปข้ามคนนี้
 
-## ปรับแต่ง (ใน `api/nurture/run.js`)
+## ปรับแต่ง (ใน `api/_lib/nurture.js`)
 
-- `MAX_PER_RUN` (200)
+- `COMPLETED_MAX_DAYS` (3), `BUY_NUDGE_MAX_DAYS` (7)
 
 ## PDPA
 
-ใช้ implied consent (ล็อกอิน LINE + แอดเพื่อน = ยินยอม) ทุกข้อความมี footer ให้พิมพ์ "หยุด"
-เพื่อยกเลิกได้ตลอดเวลา — ระบบเคารพการ opt-out ทันที
+ใช้ implied consent (ล็อกอิน LINE + แอดเพื่อน = ยินยอม) ข้อความชวนซื้อ/ชวนคลาสบอกให้ทักทีมงานเพื่อเลิกรับ
+(@jiatrainer ไม่มีระบบรับคำว่า "หยุด") — ทีมงานตั้ง `line_identities.nurture_opted_out = true` ให้คนนั้น แล้วระบบจะไม่ส่งอีก
