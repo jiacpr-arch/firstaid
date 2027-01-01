@@ -15,6 +15,8 @@ async function callRemind(cohortId, dryRun) {
   return body
 }
 
+const names = (people) => people.map((p) => `${p.name || '(ไม่ระบุชื่อ)'}${p.phone ? ` ${p.phone}` : ''}`).join(', ')
+
 export default function ClassReminderCard({ cohortId, notReady }) {
   const [preview, setPreview] = useState(null)
   const [result, setResult] = useState(null)
@@ -61,11 +63,12 @@ export default function ClassReminderCard({ cohortId, notReady }) {
             {preview.optedOut > 0 && <li>{preview.optedOut} คน พิมพ์ "หยุด" ไว้ — ไม่ส่ง</li>}
             {preview.noLine.length > 0 && (
               <li>
-                {preview.noLine.length} คน ยังไม่เคยล็อกอิน LINE — ต้องโทรเอง:{' '}
-                {preview.noLine.map((p) => `${p.name || '(ไม่ระบุชื่อ)'}${p.phone ? ` ${p.phone}` : ''}`).join(', ')}
+                {preview.noLine.length} คน ส่ง LINE ไม่ได้ (ยังไม่ล็อกอิน LINE หรือเลิกเป็นเพื่อน @jiatrainer) — ต้องโทรเอง:{' '}
+                {names(preview.noLine)}
               </li>
             )}
           </ul>
+          {preview.off && <div className="text-caption" style={{ marginTop: 6 }}>ยังไม่ได้เปิดส่ง LINE — ดูตัวอย่างได้ แต่ยังส่งจริงไม่ได้</div>}
           {preview.sample && (
             <details style={{ marginTop: 8 }}>
               <summary className="text-caption" style={{ cursor: 'pointer' }}>ดูตัวอย่างข้อความ</summary>
@@ -75,7 +78,7 @@ export default function ClassReminderCard({ cohortId, notReady }) {
             </details>
           )}
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            {preview.candidates > 0 && (
+            {preview.candidates > 0 && !preview.off && (
               <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(false)}>
                 {busy ? 'กำลังส่ง…' : `ยืนยันส่ง ${preview.candidates} คน`}
               </button>
@@ -86,8 +89,9 @@ export default function ClassReminderCard({ cohortId, notReady }) {
       )}
 
       {result && (
-        <div className="text-caption" style={{ marginTop: 8, color: result.failed ? '#B91C1C' : '#347053' }}>
-          ส่งแล้ว {result.sent} คน{result.failed ? ` · ส่งไม่สำเร็จ ${result.failed} คน (กดส่งใหม่ได้)` : ''}
+        <div className="text-caption" style={{ marginTop: 8, color: result.failed || result.unknown ? '#B91C1C' : '#347053' }}>
+          ส่งแล้ว {result.sent} คน{result.failed > 0 && ` · ส่งไม่สำเร็จ ${result.failed} คน — ควรโทรเอง: ${names(result.failedPeople)}`}
+          {result.unknown > 0 && ` · ไม่ทราบผล ${result.unknown} คน (อาจได้รับแล้ว)`}
         </div>
       )}
     </div>

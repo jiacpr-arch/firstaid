@@ -10,7 +10,7 @@ export function fakeDb(seed = {}, { uniqueCols = {} } = {}) {
     const st = { filters: [], op: 'select', payload: null, order: null, limit: null }
 
     const run = () => {
-      const match = (r) => st.filters.every(([c, v]) => r[c] === v)
+      const match = (r) => st.filters.every(([c, v, many]) => (many ? v.includes(r[c]) : r[c] === v))
       if (st.op === 'insert') {
         const list = Array.isArray(st.payload) ? st.payload : [st.payload]
         for (const col of uniqueCols[name] || []) {
@@ -42,6 +42,7 @@ export function fakeDb(seed = {}, { uniqueCols = {} } = {}) {
       update: (patch) => { st.op = 'update'; st.payload = patch; return b },
       delete: () => { st.op = 'delete'; return b },
       eq: (c, v) => { st.filters.push([c, v]); return b },
+      in: (c, v) => { st.filters.push([c, v, true]); return b },
       order: (c) => { st.order = c; return b },
       limit: (n) => { st.limit = n; return b },
       single: async () => {

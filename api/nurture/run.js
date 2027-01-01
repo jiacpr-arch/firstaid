@@ -18,6 +18,8 @@ import { runScheduledClassReminders } from '../_lib/classReminder.js'
 import { reportStalledLearners } from '../_lib/learningReminder.js'
 import { BUY_NUDGE, buyNudgeEligible, buyNudgeMessage } from '../_lib/nurtureBuyNudge.js'
 
+export const config = { maxDuration: 60 }
+
 const MAX_PER_RUN = 200 // กัน rate limit + runaway
 
 const APP_URL = process.env.VITE_PUBLIC_BASE_URL || 'https://firstaid.morroo.com'
