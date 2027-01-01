@@ -10,7 +10,7 @@ export const MAX_IDLE_DAYS = 10
 const PAGE = 1000 // เพดานแถวต่อครั้งของ PostgREST
 const MAX_REPORT = 500 // เพดานต่อครั้งของ Hub
 
-async function readAll(build) {
+export async function readAll(build) {
   const rows = []
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await build().range(from, from + PAGE - 1)
